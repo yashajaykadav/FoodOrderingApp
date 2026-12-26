@@ -1,5 +1,7 @@
 package com.foodordering.krishnafoods.user.util
 
+import android.util.Log
+
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -150,6 +152,6 @@ fun Context.playSound(@RawRes soundResId: Int) {
             start()
         }
     } catch (e: Exception) {
-        e.printStackTrace()
+        Log.e("ExtensionUtils", "Failed to play sound", e)
     }
 }

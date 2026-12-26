@@ -3,24 +3,34 @@ package com.foodordering.krishnafoods.core.util
 // Author: Yash Kadav
 // Email: yashkadav52@gmail.com
 
-import android.app.Activity
 import android.view.View
+import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge // Requires androidx.activity:activity:1.8.0+
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.tasks.await
 
-// Module: UI Helper to handle Edge-to-Edge logic
-fun Activity.applyEdgeToEdge(rootView: View, toolbar: View? = null) {
-    WindowCompat.setDecorFitsSystemWindows(window, false)
+// Module: UI Helper to handle Edge-to-Edge logic (Android 15 ready)
+fun ComponentActivity.applyEdgeToEdge(rootView: View, toolbar: View? = null) {
+    // 1. Enable Edge-to-Edge (Handles Status/Nav bar transparency automatically)
+    this.enableEdgeToEdge()
+
+    // 2. Apply Padding to prevent content overlap
     ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
         val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-        toolbar?.updatePadding(top = systemBars.top)
-        view.updatePadding(bottom = systemBars.bottom)
-        WindowInsetsCompat.CONSUMED
+
+        // If a toolbar is provided, apply top padding to it. Otherwise, apply to root.
+        if (toolbar != null) {
+            toolbar.updatePadding(top = systemBars.top)
+            view.updatePadding(bottom = systemBars.bottom)
+        } else {
+            view.updatePadding(top = systemBars.top, bottom = systemBars.bottom)
+        }
+
+        insets
     }
 }
 
@@ -40,4 +50,3 @@ suspend fun CollectionReference.getCountOrDash(): String {
         "-"
     }
 }
-

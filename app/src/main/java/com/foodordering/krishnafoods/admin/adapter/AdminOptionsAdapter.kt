@@ -1,21 +1,18 @@
-// Author: Yash Kadav
-// Email: yashkadav52@gmail.com
 package com.foodordering.krishnafoods.admin.adapter
 
-import android.content.Context
-import android.content.Intent
+import android.util.Log
+
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.navigation.findNavController
 import androidx.recyclerview.widget.RecyclerView
 import com.foodordering.krishnafoods.admin.model.AdminOption
 import com.foodordering.krishnafoods.databinding.ItemAdminOptionBinding
 
 class AdminOptionAdapter(
-    private val context: Context,
     private val options: List<AdminOption>
 ) : RecyclerView.Adapter<AdminOptionAdapter.ViewHolder>() {
 
-    // ViewBinding makes the ViewHolder strictly typed
     inner class ViewHolder(val binding: ItemAdminOptionBinding) :
         RecyclerView.ViewHolder(binding.root)
 
@@ -32,17 +29,15 @@ class AdminOptionAdapter(
         holder.binding.apply {
             tvOptionTitle.text = option.title
             ivOptionIcon.setImageResource(option.iconResId)
-
-            // Optimization: Set content description for accessibility
             ivOptionIcon.contentDescription = option.title
 
-            // Handle Click
-            root.setOnClickListener {
+            // NEW: Navigation Logic
+            root.setOnClickListener { view ->
                 try {
-                    val intent = Intent(context, option.activityClass)
-                    context.startActivity(intent)
+                    // Navigate using the ID defined in admin_nav_graph.xml
+                    view.findNavController().navigate(option.destinationId)
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    Log.e("AdminOptionAdapter", "Navigation failed for destination ${option.destinationId}", e)
                 }
             }
         }

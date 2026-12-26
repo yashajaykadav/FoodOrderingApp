@@ -60,7 +60,6 @@ class ManageItemsActivity : AppCompatActivity() {
 
     private fun setupUI() {
         // Apply Color & Theme
-        window.statusBarColor = ContextCompat.getColor(this, R.color.colorAccent)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
 
         binding.apply {

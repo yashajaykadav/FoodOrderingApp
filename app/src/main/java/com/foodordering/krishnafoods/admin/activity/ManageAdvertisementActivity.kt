@@ -10,7 +10,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -58,7 +57,6 @@ class ManageAdvertisementActivity : AppCompatActivity() {
 
     private fun setupUI() {
         applyEdgeToEdge(binding.root, binding.toolbar)
-        window.statusBarColor = ContextCompat.getColor(this, R.color.colorAccent)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
 
         binding.apply {

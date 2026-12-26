@@ -10,7 +10,6 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -21,19 +20,19 @@ import com.foodordering.krishnafoods.admin.util.formatToReadableDate
 import com.foodordering.krishnafoods.admin.util.setOrderStatusColor
 import com.foodordering.krishnafoods.admin.viewmodel.OrderDetailsViewModel
 import com.foodordering.krishnafoods.core.util.applyEdgeToEdge
-import com.foodordering.krishnafoods.databinding.AdminActivityOrderDetailsBinding
+import com.foodordering.krishnafoods.databinding.FragmentOrderDetailsBinding
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class OrderDetailsActivity : AppCompatActivity() {
 
-    private lateinit var binding: AdminActivityOrderDetailsBinding
+    private lateinit var binding: FragmentOrderDetailsBinding
     private val viewModel: OrderDetailsViewModel by viewModels()
     private var currentOrder: Order? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = AdminActivityOrderDetailsBinding.inflate(layoutInflater)
+        binding = FragmentOrderDetailsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         // Receive Order Object Safely
@@ -57,7 +56,6 @@ class OrderDetailsActivity : AppCompatActivity() {
 
     private fun setupUI() {
         applyEdgeToEdge(binding.root, binding.toolbar)
-        window.statusBarColor = ContextCompat.getColor(this, R.color.colorAccent)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
 
         binding.toolbar.setNavigationOnClickListener { finish() }

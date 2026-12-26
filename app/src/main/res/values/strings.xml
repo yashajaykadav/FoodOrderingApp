@@ -51,7 +51,7 @@
     <string name="order_date">Order Date:</string>
     <string name="logout_confirmation">Are you sure you want to log out?</string>
     <string name="yes">Yes</string>
-    <string name="welcome_message">Welcome to Krishna Foods</string>
+    <string name="welcome_message">Welcome, %1$s</string>
     <string name="app_logo">App Logo</string>
     <string name="total_300">Total: ₹300</string>
     <string name="refresh">Refresh</string>
@@ -123,7 +123,8 @@
     <string name="notification_order_accepted_body">Your order #%s has been accepted and is being prepared</string>
     <string name="notification_order_rejected_body" formatted="false">Your order %s was rejected by %s</string>
     <string name="notification_order_delivered_body">Your order #%s has been delivered.</string>
-    <string name="notification_order_updated_body" formatted="false">Your order #%s status has been updated to %s</string>    <string name="manage_items">Manage Items</string>
+    <string name="notification_order_updated_body" formatted="false">Your order #%s status has been updated to %s</string>
+    <string name="manage_items">Manage Items</string>
     <string name="add_item">Add Item</string>
     <string name="add_item_description">Add new food item</string>
     <string name="view_cart">View Cart</string>
@@ -447,10 +448,10 @@
     <string name="label_weight">Weight: %1$s</string>
     <string name="label_category">Category: %1$s</string>
     <string name="offer_price_error">Enter Valid Offer Price</string>
-        <string name="camera">Camera</string>
-        <string name="gallery">Gallery</string>
-        <string name="error_fetching_categories">Failed to fetch categories. Using default values.</string>
-        <string name="error_fetching_options">Failed to fetch options. Using default values.</string>
+    <string name="camera">Camera</string>
+    <string name="gallery">Gallery</string>
+    <string name="error_fetching_categories">Failed to fetch categories. Using default values.</string>
+    <string name="error_fetching_options">Failed to fetch options. Using default values.</string>
     <string name="loading_your_orders">Loading your orders...</string>
     <string name="you_dont_orders_yet">You haven\'t placed any orders yet</string>
     <string name="available_quantity">Enter available quantity in stock</string>
@@ -461,7 +462,8 @@
     <string name="type_a_message">Type a message...</string>
     <string name="user_query">User Query</string>
     <string name="support_team">Support Team</string>
-    <string name="admin_reply">Admin Reply</string>
+    <string name="admin_reply">You: %1$s</string>
     <string name="reply">Reply</string>
+    <string name="user">User\n</string>
 
 </resources>

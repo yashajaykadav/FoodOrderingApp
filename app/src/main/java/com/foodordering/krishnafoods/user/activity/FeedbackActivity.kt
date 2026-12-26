@@ -28,7 +28,6 @@ class FeedbackActivity : AppCompatActivity() {
 
     private fun setupWindow() {
         supportActionBar?.hide()
-        window.statusBarColor = ContextCompat.getColor(this, R.color.lightRed)
     }
 
     private fun setupListeners() {

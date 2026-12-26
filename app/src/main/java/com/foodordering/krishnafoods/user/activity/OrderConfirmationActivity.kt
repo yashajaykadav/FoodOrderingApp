@@ -53,7 +53,6 @@ class OrderConfirmationActivity : AppCompatActivity() {
         binding = ActivityOrderConfirmationBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        window.statusBarColor = ContextCompat.getColor(this, R.color.lightRed)
         supportActionBar?.hide()
 
         loadingDialog = LoadingDialog(this)

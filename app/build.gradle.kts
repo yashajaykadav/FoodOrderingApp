@@ -20,8 +20,8 @@ android {
         applicationId = "com.foodordering.krishnafoods"
         minSdk = 24
         targetSdk = 36
-        versionCode = 18
-        versionName = "2.0.0"
+        versionCode = 19
+        versionName = "2.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -89,7 +89,8 @@ dependencies {
     implementation(libs.firebase.messaging)
 
     implementation(libs.cloudinary.android)
-    implementation("com.google.android.material:material:1.11.0")
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
+
 
     implementation(libs.google.auth.library.oauth2.http)
 
@@ -105,6 +106,8 @@ dependencies {
     implementation(libs.androidx.swiperefreshlayout)
     implementation(libs.androidx.gridlayout)
     implementation(libs.androidx.activity)
+    implementation(libs.androidx.navigation.fragment.ktx)
+    implementation(libs.androidx.navigation.ui.ktx)
     annotationProcessor(libs.glide.compiler)
     implementation(libs.lottie)
     implementation(libs.dotsindicator)

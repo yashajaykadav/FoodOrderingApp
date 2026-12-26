@@ -15,10 +15,9 @@ import com.foodordering.krishnafoods.admin.model.FoodItem
 import com.foodordering.krishnafoods.admin.model.Order
 import com.foodordering.krishnafoods.admin.util.UserCache
 import com.foodordering.krishnafoods.admin.util.formatToReadableDate
+import com.foodordering.krishnafoods.admin.util.setOrderStatusColor
 import com.foodordering.krishnafoods.databinding.AdminItemOrderBinding
 import com.foodordering.krishnafoods.databinding.ItemFoodRowBinding
-import com.foodordering.krishnafoods.admin.util.setOrderStatusColor
-
 
 // Define Actions clearly
 enum class OrderAction { ACCEPT, REJECT, DELIVER }
@@ -26,7 +25,10 @@ enum class OrderAction { ACCEPT, REJECT, DELIVER }
 class OrderAdapter(
     private var orderList: MutableList<Order>,
     private val context: Context,
-    private val onAction: (Order, OrderAction, String?) -> Unit // String? is for rejection reason
+    // Action Listener (Buttons)
+    private val onAction: (Order, OrderAction, String?) -> Unit,
+    // NEW: Item Click Listener (Navigation)
+    private val onItemClick: (Order) -> Unit
 ) : RecyclerView.Adapter<OrderAdapter.OrderViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): OrderViewHolder {
@@ -61,7 +63,7 @@ class OrderAdapter(
                 textContact.text = context.getString(R.string.contact_format, order.contact.ifEmpty { "N/A" })
                 textOrderDate.text = context.getString(R.string.date_format, order.orderDate.formatToReadableDate())
 
-                // 2. Optimized User Fetching (Uses Cache)
+                // 2. User Cache Logic
                 if (order.userId.isNotEmpty()) {
                     UserCache.getUserDetails(order.userId) { name, address ->
                         textUserName.text = context.getString(R.string.user_format, name)
@@ -72,10 +74,10 @@ class OrderAdapter(
                     textUserAddress.text = "Address: N/A"
                 }
 
-                // 3. Populate Items (Modularized)
+                // 3. Populate Items
                 populateFoodItems(order.items)
 
-                // 4. Rejection Reason Visibility
+                // 4. Rejection Reason
                 val isRejected = order.status == "Rejected"
                 textRejectionReason.isVisible = isRejected && !order.rejectionReason.isNullOrEmpty()
                 if (isRejected) {
@@ -85,6 +87,11 @@ class OrderAdapter(
                 // 5. Visuals & Buttons
                 orderCard.setOrderStatusColor(order.status, textOrderStatus)
                 setupButtons(order)
+
+                // NEW: Handle Card Click for Navigation
+                root.setOnClickListener {
+                    onItemClick(order)
+                }
             }
         }
 
@@ -92,11 +99,9 @@ class OrderAdapter(
             binding.itemsTableContainer.removeAllViews()
 
             if (items.isNotEmpty()) {
-                // Add Header (You can move header layout to XML if static, but inflating is fine)
                 val header = ItemFoodRowBinding.inflate(LayoutInflater.from(context), binding.itemsTableContainer, true)
-                // Header text is usually set in XML, assuming item_food_row has defaults or you set them here
+                // Set header text styling if needed here
 
-                // Add Items
                 items.forEach { item ->
                     val row = ItemFoodRowBinding.inflate(LayoutInflater.from(context), binding.itemsTableContainer, true)
                     row.itemName.text = item.name
@@ -117,7 +122,6 @@ class OrderAdapter(
 
         private fun setupButtons(order: Order) {
             binding.apply {
-                // Logic: Only show container if actions are available
                 val isPending = order.status == "Pending"
                 val isAccepted = order.status == "Accepted"
 

@@ -1,3 +1,8 @@
+/*
+ * Author: Yash Kadav
+ * Email: yashkadav52@gmail.com
+ */
+
 package com.foodordering.krishnafoods.user.adapter
 
 import android.graphics.Color
@@ -5,73 +10,76 @@ import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
+import androidx.core.graphics.toColorInt
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
 import com.foodordering.krishnafoods.R
+import com.foodordering.krishnafoods.databinding.UserItemFoodBinding
 import com.foodordering.krishnafoods.user.viewmodel.FoodItem
-import androidx.core.graphics.toColorInt
 
 class FoodAdapter(
     private var foodList: MutableList<FoodItem>,
     private val onItemClick: (FoodItem) -> Unit,
 ) : RecyclerView.Adapter<FoodAdapter.FoodViewHolder>() {
 
-    inner class FoodViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val foodImage: ImageView = view.findViewById(R.id.foodImage)
-        val foodName: TextView = view.findViewById(R.id.foodName)
-        val foodOriginalPrice: TextView = view.findViewById(R.id.foodOriginalPrice)
-        val foodOfferPrice: TextView = view.findViewById(R.id.foodOfferPrice)
-    }
+    inner class FoodViewHolder(val binding: UserItemFoodBinding) :
+        RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FoodViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.user_item_food, parent, false)
-        return FoodViewHolder(view)
+        val binding = UserItemFoodBinding.inflate(
+            LayoutInflater.from(parent.context), parent, false
+        )
+        return FoodViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: FoodViewHolder, position: Int) {
         val foodItem = foodList[position]
         val context = holder.itemView.context
 
-        holder.foodName.text = foodItem.name
-        if (foodItem.offerPrice < foodItem.originalPrice) {
-            holder.foodOriginalPrice.apply {
-                text = "₹${foodItem.originalPrice}"
-                paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-                visibility = View.VISIBLE
+        with(holder.binding) {
+            foodName.text = foodItem.name
+
+
+            foodWeight.text = foodItem.weight
+
+            // Optional: Hide weight badge if data is missing
+            foodWeight.visibility = if (foodItem.weight.isBlank()) View.GONE else View.VISIBLE
+
+            // Price Logic
+            if (foodItem.offerPrice > 0 && foodItem.offerPrice < foodItem.originalPrice) {
+                foodOriginalPrice.apply {
+                    text = "₹${foodItem.originalPrice}"
+                    paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                    visibility = View.VISIBLE
+                }
+                foodOfferPrice.apply {
+                    text = "₹${foodItem.offerPrice}"
+                    setTextColor("#E53935".toColorInt()) // Red
+                }
+            } else {
+                foodOriginalPrice.visibility = View.GONE
+                foodOfferPrice.apply {
+                    text = "₹${foodItem.originalPrice}"
+                    setTextColor(Color.BLACK)
+                }
             }
 
-            holder.foodOfferPrice.apply {
-                text = "₹${foodItem.offerPrice}"
-                setTextColor("#E53935".toColorInt()) // Red color
-            }
-        } else {
-            holder.foodOriginalPrice.visibility = View.GONE
-            holder.foodOfferPrice.apply {
-                text = "₹${foodItem.originalPrice}"
-                setTextColor(Color.BLACK)
-            }
-        }
-        if (foodItem.imageUrl.isNotBlank()) {
+            // Image Loading
             Glide.with(context)
-                .load(foodItem.imageUrl)
+                .load(foodItem.imageUrl.ifBlank { R.drawable.default_img })
                 .apply(
                     RequestOptions()
                         .placeholder(R.drawable.default_img)
-                        .error(R.drawable.default_img) // Use default on error
-                        .centerCrop() // Forces image to fill the 100dp height
+                        .error(R.drawable.default_img)
+                        .centerCrop()
                         .diskCacheStrategy(DiskCacheStrategy.ALL)
                 )
-                .into(holder.foodImage)
-        } else {
-            holder.foodImage.setImageResource(R.drawable.default_img)
-        }
+                .into(foodImage)
 
-        holder.itemView.setOnClickListener { onItemClick(foodItem) }
+            root.setOnClickListener { onItemClick(foodItem) }
+        }
     }
 
     override fun getItemCount(): Int = foodList.size

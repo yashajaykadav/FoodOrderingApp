@@ -6,6 +6,7 @@
 
 package com.foodordering.krishnafoods.user.fragment
 
+import android.app.Activity
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -15,6 +16,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -41,6 +43,7 @@ import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.badge.BadgeUtils
 import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.firebase.firestore.FirebaseFirestore
+import com.foodordering.krishnafoods.user.util.AppUpdateHelper
 
 @ExperimentalBadgeUtils
 class MenuFragment : Fragment() {
@@ -63,6 +66,13 @@ class MenuFragment : Fragment() {
     private var selectedCategory: String? = null
 
     private val foodViewModel: FoodViewModel by viewModels()
+    private val updateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        if (result.resultCode != Activity.RESULT_OK) {
+            // Optional: Handle if user cancelled the update
+        }
+    }
 
     // ---------------------------
     // Lifecycle
@@ -84,6 +94,7 @@ class MenuFragment : Fragment() {
         setupUI()
         setupObservers()
         loadData()
+        AppUpdateHelper(requireActivity(), binding.root).checkForUpdate(updateLauncher)
     }
 
     override fun onStart() {

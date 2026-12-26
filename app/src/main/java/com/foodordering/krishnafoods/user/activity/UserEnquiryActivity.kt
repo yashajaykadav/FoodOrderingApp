@@ -27,6 +27,8 @@ class UserEnquiryActivity : AppCompatActivity() {
 
     // 1. Initialize the Core ViewModel
     private val viewModel: EnquiryCoreViewModel by viewModels()
+
+    // Note: This must be the USER-side adapter (different from Admin adapter)
     private val adapter by lazy { EnquiryAdapter() }
 
     private val userId: String by lazy { FirebaseAuth.getInstance().currentUser?.uid ?: "" }
@@ -46,6 +48,7 @@ class UserEnquiryActivity : AppCompatActivity() {
         setupObservers()
 
         // 2. Start Listening in "User Mode" (pass userId)
+        // This ensures the user only sees their own messages
         viewModel.startListening(userId)
     }
 
@@ -55,7 +58,7 @@ class UserEnquiryActivity : AppCompatActivity() {
 
         binding.recyclerViewEnquiries.apply {
             layoutManager = LinearLayoutManager(this@UserEnquiryActivity).apply {
-                stackFromEnd = true
+                stackFromEnd = true // Starts list from bottom (Standard for chat)
             }
             adapter = this@UserEnquiryActivity.adapter
         }
@@ -63,7 +66,7 @@ class UserEnquiryActivity : AppCompatActivity() {
         binding.btnSendMessage.setOnClickListener {
             val msg = binding.etUserMessage.text.toString().trim()
             if (msg.isNotEmpty()) {
-                // 3. Use Core function 'sendEnquiry'
+                // 3. Send Message
                 viewModel.sendEnquiry(userId, msg)
                 applicationContext.playSound(R.raw.message)
                 binding.etUserMessage.text?.clear()
@@ -74,21 +77,23 @@ class UserEnquiryActivity : AppCompatActivity() {
     private fun setupObservers() {
         // A. Observe List
         viewModel.enquiries.observe(this) { list ->
+            // Use commit callback to scroll ONLY after list is updated
             adapter.submitList(list) {
-                // Scroll to bottom when new message arrives
                 if (list.isNotEmpty()) {
                     binding.recyclerViewEnquiries.smoothScrollToPosition(list.size - 1)
                 }
             }
         }
 
-        // B. Observe Loading (Renamed from isLoading -> loading)
+        // B. Observe Loading
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) binding.progressBar.visible() else binding.progressBar.gone()
+
+            // Prevent multiple clicks while sending
             binding.btnSendMessage.isEnabled = !isLoading
         }
 
-        // C. Observe Message (Renamed from toastMessage -> message)
+        // C. Observe Message
         viewModel.message.observe(this) { msg ->
             msg?.let {
                 showToast(it)

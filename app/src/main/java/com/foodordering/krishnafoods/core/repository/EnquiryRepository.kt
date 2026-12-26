@@ -1,3 +1,9 @@
+/*
+ * Developed by: Yash Kadav
+ * Email: yashkadav52@gmail.com
+ * Project: Krishna Foods (ADCET CSE 2026)
+ */
+
 package com.foodordering.krishnafoods.core.repository
 
 import com.foodordering.krishnafoods.core.model.Enquiry
@@ -21,6 +27,7 @@ object EnquiryRepository {
         onSuccess: () -> Unit,
         onFailure: (Exception) -> Unit
     ) {
+        // Create the reference first to get the unique ID
         val docRef = db.collection(COLL_USERS)
             .document(userId)
             .collection(COLL_ENQUIRIES)
@@ -30,7 +37,7 @@ object EnquiryRepository {
             id = docRef.id,
             userId = userId,
             message = message,
-            reply = "",
+            reply = "", // Default empty reply
             timestamp = System.currentTimeMillis()
         )
 
@@ -50,6 +57,10 @@ object EnquiryRepository {
     // ADMIN
     // =====================================================
 
+    /**
+     * NOTE: This requires a Firestore Index for 'enquiries' collection
+     * sorted by 'timestamp' ASC. Check Logcat for the creation link if it fails.
+     */
     fun getAdminEnquiriesQuery(): Query {
         return db.collectionGroup(COLL_ENQUIRIES)
             .orderBy("timestamp", Query.Direction.ASCENDING)
@@ -75,6 +86,7 @@ object EnquiryRepository {
             .document(userId)
             .get()
             .addOnSuccessListener {
+                // Fetch name, default to "User" if missing
                 onResult(it.getString("name") ?: "User")
             }
             .addOnFailureListener {

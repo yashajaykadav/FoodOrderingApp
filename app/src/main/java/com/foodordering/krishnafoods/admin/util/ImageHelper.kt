@@ -2,6 +2,8 @@
 // Email: yashkadav52@gmail.com
 package com.foodordering.krishnafoods.admin.util
 
+import android.util.Log
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
@@ -41,7 +43,7 @@ object ImageHelper {
             }
             file.absolutePath
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e("ImageHelper", "Failed to save image to cache", e)
             null
         }
     }

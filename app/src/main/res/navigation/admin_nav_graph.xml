@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/admin_nav_graph"
+    app:startDestination="@id/adminDashboardFragment">
+
+    <fragment
+        android:id="@+id/adminDashboardFragment"
+        android:name="com.foodordering.krishnafoods.admin.fragments.AdminDashboardFragment"
+        android:label="Admin Dashboard"
+        tools:layout="@layout/fragment_admin_dashboard" />
+
+
+
+    <fragment android:id="@+id/nav_manage_items" android:label="Manage Items" />
+<!--    <fragment android:id="@+id/nav_view_orders" android:label="View Orders" />-->
+    <fragment android:id="@+id/nav_delivered_orders" android:label="Delivered Orders" />
+    <fragment android:id="@+id/nav_user_enquiries" android:label="Enquiries" />
+    <fragment android:id="@+id/nav_settings" android:label="Settings" />
+    <fragment android:id="@+id/nav_manage_ads" android:label="Manage Ads" />
+
+    <fragment
+        android:id="@+id/nav_feedback"
+        android:name="com.foodordering.krishnafoods.admin.fragments.FeedbackFragment"
+        android:label="User Feedback"
+        tools:layout="@layout/fragment_admin_feedback" />
+
+    <fragment
+        android:id="@+id/nav_view_orders"
+        android:name="com.foodordering.krishnafoods.admin.fragments.OrderDetailsFragment">
+        <argument
+            android:name="order_data"
+            app:argType="com.foodordering.krishnafoods.admin.model.Order" />
+    </fragment>
+</navigation>

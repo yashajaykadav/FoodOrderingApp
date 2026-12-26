@@ -23,6 +23,7 @@ class EndlessScrollListener(
         val firstVisibleItemPosition = layoutManager.findFirstVisibleItemPosition()
 
         if (!isLoading && !isLastPage) {
+            // Check if we have reached the bottom
             if ((visibleItemCount + firstVisibleItemPosition) >= totalItemCount && firstVisibleItemPosition >= 0) {
                 loadMore()
             }
@@ -35,5 +36,11 @@ class EndlessScrollListener(
 
     fun setLastPage(last: Boolean) {
         isLastPage = last
+    }
+
+    // Fixed: matches the variables defined above
+    fun resetState() {
+        this.isLoading = false
+        this.isLastPage = false
     }
 }

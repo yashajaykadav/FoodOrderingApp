@@ -2,6 +2,8 @@
 // Email: yashkadav52@gmail.com
 package com.foodordering.krishnafoods.admin.viewmodel
 
+import android.util.Log
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.foodordering.krishnafoods.admin.model.Order
@@ -51,7 +53,7 @@ class DeliveredOrdersViewModel : ViewModel() {
                 }
             } catch (e: Exception) {
                 // Handle error (expose via another flow if needed)
-                e.printStackTrace()
+                Log.e("DeliveredOrdersVM", "Failed to fetch delivered orders", e)
             } finally {
                 _isLoading.value = false
             }

@@ -1,7 +1,12 @@
+/*
+ * Developed by: Yash Kadav
+ * Email: yashkadav52@gmail.com
+ * Project: Krishna Foods (ADCET CSE 2026)
+ */
+
 package com.foodordering.krishnafoods.admin.repository
 
-// Author: Yash Kadav
-// Email: yashkadav52@gmail.com
+import android.util.Log
 
 import com.foodordering.krishnafoods.admin.model.Feedback
 import com.google.firebase.firestore.DocumentSnapshot
@@ -15,11 +20,15 @@ class FeedbackRepository {
     private val db = FirebaseFirestore.getInstance()
     private val pageSize = 10L
 
+    /**
+     * Fetches a page of feedback and populates user names manually.
+     * Returns: Pair(List of Items, Last Document for next page)
+     */
     suspend fun getFeedback(lastDoc: DocumentSnapshot?): Pair<List<Feedback>, DocumentSnapshot?> {
 
-        // 1. Construct Query
+        // 1. Construct Query (Pagination)
         var query = db.collection("feedback")
-            .orderBy("timestamp", Query.Direction.DESCENDING) // Usually want newest first
+            .orderBy("timestamp", Query.Direction.DESCENDING)
             .limit(pageSize)
 
         if (lastDoc != null) {
@@ -31,23 +40,26 @@ class FeedbackRepository {
         if (snapshot.isEmpty) return Pair(emptyList(), lastDoc)
 
         val newLastDoc = snapshot.documents.last()
+
+        // Map initial data (without names yet)
         val feedbacks = snapshot.documents.map { doc ->
             Feedback(
                 feedbackId = doc.id,
                 userId = doc.getString("userId") ?: "",
-                message = doc.getString("feedback") ?: "",
+                // Ensure this matches your DB field ("feedback" or "message")
+                message = doc.getString("feedback") ?: doc.getString("message") ?: "",
                 rating = doc.getLong("rating")?.toInt() ?: 0,
-                timestamp = doc.getLong("timestamp") ?: 0L // Assuming you have this
+                timestamp = doc.getLong("timestamp") ?: 0L
             )
         }
 
-        // 3. Fetch User Names (Client-side Join)
-        // Optimization: chunked(10) prevents crashes because 'whereIn' supports max 10 items
+        // 3. Populate User Names (The "Join")
         val userIds = feedbacks.map { it.userId }.filter { it.isNotEmpty() }.distinct()
 
         if (userIds.isNotEmpty()) {
             val userMap = mutableMapOf<String, String>()
 
+            // Firestore 'whereIn' supports max 10 values, so we chunk requests
             userIds.chunked(10).forEach { batchIds ->
                 try {
                     val users = db.collection("users")
@@ -59,12 +71,11 @@ class FeedbackRepository {
                         userMap[userDoc.id] = userDoc.getString("name") ?: "Unknown"
                     }
                 } catch (e: Exception) {
-                    // Handle partial failure smoothly
-                    e.printStackTrace()
+                    Log.e("FeedbackRepository", "Failed to load user name for feedback", e)
                 }
             }
 
-            // Map names back to feedback objects
+            // Update the local objects with fetched names
             feedbacks.forEach { feedback ->
                 feedback.userName = userMap[feedback.userId] ?: "Unknown User"
             }

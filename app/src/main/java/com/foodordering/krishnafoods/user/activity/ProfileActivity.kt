@@ -25,8 +25,6 @@ class ProfileActivity : AppCompatActivity() {
         binding = UserActivityProfileBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Setup System Bar Color
-        window.statusBarColor = ContextCompat.getColor(this, R.color.colorError)
 
         // Initialize Firebase
         auth = FirebaseAuth.getInstance()

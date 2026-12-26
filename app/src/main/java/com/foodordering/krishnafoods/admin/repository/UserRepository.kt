@@ -3,11 +3,13 @@ package com.foodordering.krishnafoods.admin.repository
 // Author: Yash Kadav
 // Email: yashkadav52@gmail.com
 
+import android.util.Log
 import com.foodordering.krishnafoods.admin.model.User
-import com.foodordering.krishnafoods.admin.util.deleteAllInSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
@@ -18,7 +20,11 @@ class UserRepository {
     fun getUsersFlow() = callbackFlow {
         val listener = db.collection("users")
             .orderBy("name", Query.Direction.ASCENDING)
-            .addSnapshotListener { snapshot, _ ->
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    Log.e("UserRepository", "Error listening to users", error)
+                    return@addSnapshotListener
+                }
                 val users = snapshot?.documents?.mapNotNull { doc ->
                     doc.toObject(User::class.java)?.apply { id = doc.id }
                 } ?: emptyList()
@@ -31,20 +37,26 @@ class UserRepository {
         db.collection("users").document(userId).update("role", newRole).await()
     }
 
-    // Optimization: Parallel fetching + Synchronous Batch Execution
-    suspend fun deleteUserCascading(userId: String) {
-        // 1. Fetch all related data in parallel
+    // Parallel fetching + chunked batch delete (respects Firestore 500-op batch limit)
+    suspend fun deleteUserCascading(userId: String) = coroutineScope {
         val userRef = db.collection("users").document(userId)
-        val orders = db.collection("orders").whereEqualTo("userId", userId).get().await()
-        val feedback = db.collection("feedback").whereEqualTo("userId", userId).get().await()
-        val enquiries = db.collection("enquiry").whereEqualTo("userId", userId).get().await()
 
-        // 2. Execute atomic batch delete
-        db.runBatch { batch ->
-            batch.delete(userRef)
-            batch.deleteAllInSnapshot(orders)
-            batch.deleteAllInSnapshot(feedback)
-            batch.deleteAllInSnapshot(enquiries)
-        }.await()
+        val ordersDeferred = async { db.collection("orders").whereEqualTo("userId", userId).get().await() }
+        val feedbackDeferred = async { db.collection("feedback").whereEqualTo("userId", userId).get().await() }
+        val enquiriesDeferred = async { db.collection("enquiry").whereEqualTo("userId", userId).get().await() }
+
+        val refsToDelete = buildList {
+            add(userRef)
+            addAll(ordersDeferred.await().documents.map { it.reference })
+            addAll(feedbackDeferred.await().documents.map { it.reference })
+            addAll(enquiriesDeferred.await().documents.map { it.reference })
+        }
+
+        // Firestore limits each WriteBatch to 500 operations
+        refsToDelete.chunked(450).forEach { chunk ->
+            val batch = db.batch()
+            chunk.forEach { batch.delete(it) }
+            batch.commit().await()
+        }
     }
 }

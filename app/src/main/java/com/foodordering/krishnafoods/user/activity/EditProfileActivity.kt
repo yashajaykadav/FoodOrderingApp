@@ -1,3 +1,9 @@
+/*
+ * Developed by: Yash Kadav
+ * Email: yashkadav52@gmail.com
+ * Project: Krishna Foods (ADCET CSE 2026)
+ */
+
 package com.foodordering.krishnafoods.user.activity
 
 import android.os.Bundle
@@ -13,25 +19,19 @@ import com.google.firebase.firestore.FirebaseFirestore
 class EditProfileActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityEditProfileBinding
-    private lateinit var auth: FirebaseAuth
-    private lateinit var db: FirebaseFirestore
+    private val auth by lazy { FirebaseAuth.getInstance() }
+    private val db by lazy { FirebaseFirestore.getInstance() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityEditProfileBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // UI Setup
-        window.statusBarColor = ContextCompat.getColor(this, R.color.lightRed)
         setupToolbar()
-
-        // Firebase Setup
-        auth = FirebaseAuth.getInstance()
-        db = FirebaseFirestore.getInstance()
-
+        // Check session immediately
         val userId = auth.currentUser?.uid
         if (userId == null) {
-            showToast("Session expired. Please log in again.")
+            showToast("Session expired.")
             finish()
             return
         }
@@ -48,19 +48,15 @@ class EditProfileActivity : AppCompatActivity() {
         binding.saveButton.setOnClickListener {
             validateAndSaveProfile()
         }
-
-        binding.cancelButton.setOnClickListener {
-            finish()
-        }
+        binding.cancelButton.setOnClickListener { finish() }
     }
 
     private fun fetchUserData(userId: String) {
-        // UI Feedback: Disable editing while loading (optional)
         binding.saveButton.isEnabled = false
 
         db.collection("users").document(userId).get()
             .addOnSuccessListener { document ->
-                if (isDestroyed || isFinishing) return@addOnSuccessListener // Prevent Crash
+                if (isDestroyed) return@addOnSuccessListener
 
                 if (document.exists()) {
                     binding.apply {
@@ -68,20 +64,13 @@ class EditProfileActivity : AppCompatActivity() {
                         shopNameEditText.setText(document.getString("shopName"))
                         userContactEditText.setText(document.getString("contact"))
                         userAddressEditText.setText(document.getString("address"))
-
-                        // Use our modular extension
                         profileImage.loadUrl(document.getString("photoUrl"))
                     }
-                } else {
-                    showToast("User details not found.")
                 }
                 binding.saveButton.isEnabled = true
             }
-            .addOnFailureListener { e ->
-                if (!isDestroyed) {
-                    showToast("Failed to load data: ${e.localizedMessage}")
-                    binding.saveButton.isEnabled = true
-                }
+            .addOnFailureListener {
+                if (!isDestroyed) binding.saveButton.isEnabled = true
             }
     }
 
@@ -91,13 +80,25 @@ class EditProfileActivity : AppCompatActivity() {
         val contact = binding.userContactEditText.text.toString().trim()
         val address = binding.userAddressEditText.text.toString().trim()
 
-        // Input Validation
+        // 1. Validation Logic (Must match Firestore Rules)
         if (name.isEmpty()) {
             binding.userNameEditText.error = "Name is required"
             return
         }
-        if (contact.length < 10) {
-            binding.userContactEditText.error = "Valid contact required"
+
+        if (shop.length < 3) {
+            binding.shopNameEditText.error = "Shop name must be 3+ chars"
+            return
+        }
+
+        // Firestore Rule: Contact matches '^[0-9]{10}$'
+        if (!contact.matches(Regex("^[0-9]{10}$"))) {
+            binding.userContactEditText.error = "Enter valid 10-digit number"
+            return
+        }
+
+        if (address.length < 10) {
+            binding.userAddressEditText.error = "Address must be complete (10+ chars)"
             return
         }
 
@@ -107,8 +108,9 @@ class EditProfileActivity : AppCompatActivity() {
     private fun saveToFirebase(name: String, shop: String, contact: String, address: String) {
         val userId = auth.currentUser?.uid ?: return
 
-        4
-        binding.saveButton.text = getString(R.string.save_profile) // Ensure this string exists or use "Saving..."
+        // UI Feedback: Show "Saving..."
+        val originalText = binding.saveButton.text
+        binding.saveButton.text = "Saving..."
         binding.saveButton.isEnabled = false
 
         val updates = mapOf(
@@ -116,19 +118,23 @@ class EditProfileActivity : AppCompatActivity() {
             "shopName" to shop,
             "contact" to contact,
             "address" to address
+            // Note: We do NOT update 'role' here. Good security.
         )
 
         db.collection("users").document(userId)
             .update(updates)
             .addOnSuccessListener {
-                showToast("Profile updated successfully!")
-                finish() // Close activity on success
+                if (!isDestroyed) {
+                    showToast("Profile updated!")
+                    finish()
+                }
             }
             .addOnFailureListener { e ->
-                showToast("Update failed: ${e.localizedMessage}")
-                // Reset button state on failure
-                binding.saveButton.text = getString(R.string.saving_info) // Ensure "Save" string exists
-                binding.saveButton.isEnabled = true
+                if (!isDestroyed) {
+                    showToast("Update failed: ${e.localizedMessage}")
+                    binding.saveButton.text = originalText
+                    binding.saveButton.isEnabled = true
+                }
             }
     }
 }

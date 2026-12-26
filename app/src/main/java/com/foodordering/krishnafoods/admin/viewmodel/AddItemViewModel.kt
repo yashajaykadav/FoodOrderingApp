@@ -21,7 +21,7 @@ class AddItemViewModel(application: Application) : AndroidViewModel(application)
     private val context = application.applicationContext
 
     // Defaults (Fallback if DB fails)
-    private val defaultCategories = listOf("Namkeen", "Farsan", "Drinks", "Sweets", "Juices")
+    private val defaultCategories = listOf("Namkeen", "Farsan", "Drink", "Sweets", "Juices")
     private val defaultLiquidCats = listOf("Drinks", "Juices", "Milk", "Liquid")
     private val defaultSolidWeights = listOf("250g", "500g", "1kg", "2kg", "5kg")
     private val defaultLiquidVolumes = listOf("250ml", "500ml", "1L", "2L")

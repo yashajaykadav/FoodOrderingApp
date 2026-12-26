@@ -46,7 +46,6 @@ class OrdersActivity : AppCompatActivity() {
     private fun setupUI() {
         applyEdgeToEdge(binding.root, binding.toolbarOrders)
 
-        window.statusBarColor = ContextCompat.getColor(this, R.color.colorAccent)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
 
         binding.toolbarOrders.setNavigationOnClickListener {

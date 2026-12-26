@@ -1,5 +1,12 @@
+/*
+ * Developed by: Yash Kadav
+ * Email: yashkadav52@gmail.com
+ * Project: Krishna Foods (ADCET CSE 2026)
+ */
+
 package com.foodordering.krishnafoods.user.activity
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -11,7 +18,12 @@ import androidx.appcompat.app.AppCompatActivity
 import com.foodordering.krishnafoods.BuildConfig
 import com.foodordering.krishnafoods.R
 import com.foodordering.krishnafoods.databinding.ActivityLoginBinding
-import com.foodordering.krishnafoods.user.util.*
+import com.foodordering.krishnafoods.user.util.LoadingDialog
+import com.foodordering.krishnafoods.user.util.NavigationUtils
+import com.foodordering.krishnafoods.user.util.NetworkUtil
+import com.foodordering.krishnafoods.user.util.openExternalUrl
+import com.foodordering.krishnafoods.user.util.setupEdgeToEdgeUI
+import com.foodordering.krishnafoods.user.util.showToast
 import com.google.android.gms.auth.api.identity.BeginSignInRequest
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.auth.api.identity.SignInClient
@@ -19,7 +31,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.SetOptions
 import com.google.firebase.messaging.FirebaseMessaging
 
 class LoginActivity : AppCompatActivity() {
@@ -28,7 +39,6 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var signInClient: SignInClient
     private lateinit var loadingDialog: LoadingDialog
 
-    // Dependencies
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val firestore by lazy { FirebaseFirestore.getInstance() }
 
@@ -39,12 +49,8 @@ class LoginActivity : AppCompatActivity() {
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        setupEdgeToEdgeUI(
-            rootView = binding.rootLayout,
-            topView = binding.logo,
-            bottomView = binding.footer
-        )
-
+        // Setup UI
+        setupEdgeToEdgeUI(binding.rootLayout, binding.logo, binding.footer)
         loadingDialog = LoadingDialog(this)
         signInClient = Identity.getSignInClient(this)
 
@@ -59,8 +65,6 @@ class LoginActivity : AppCompatActivity() {
                 showToast("Please accept Terms & Privacy Policy first.")
                 return@setOnClickListener
             }
-
-            // 2. REUSABLE: Network Check
             if (NetworkUtil.isInternetAvailable(this)) {
                 startGoogleSignIn()
             } else {
@@ -68,6 +72,7 @@ class LoginActivity : AppCompatActivity() {
             }
         }
 
+        // External Links
         binding.privacyPolicy.setOnClickListener { openExternalUrl("https://github.com/yashajaykadav/privacy-policy") }
         binding.termsOfService.setOnClickListener { openExternalUrl("https://github.com/yashajaykadav/privacy-policy") }
     }
@@ -80,7 +85,6 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    // --- Google Auth Flow ---
 
     private fun startGoogleSignIn() {
         loadingDialog.show("Connecting to Google...")
@@ -136,10 +140,8 @@ class LoginActivity : AppCompatActivity() {
             }
     }
 
-    // --- Firestore Logic ---
 
     private fun fetchUserProfile(user: FirebaseUser) {
-        // Fetch FCM Token first (for notifications)
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
             val token = if (task.isSuccessful) task.result else ""
             checkUserDatabase(user, token)
@@ -150,28 +152,31 @@ class LoginActivity : AppCompatActivity() {
         val userRef = firestore.collection("users").document(user.uid)
 
         userRef.get().addOnSuccessListener { document ->
-            if (isDestroyed || isFinishing) return@addOnSuccessListener
+            if (isDestroyed) return@addOnSuccessListener
+            loadingDialog.dismiss()
 
             if (document.exists()) {
-                // Existing User: Update Token
+
                 if (fcmToken.isNotEmpty()) {
-                    userRef.set(mapOf("fcmToken" to fcmToken), SetOptions.merge())
+                    userRef.update("fcmToken", fcmToken)
                 }
 
-                // Check if profile is complete
+                // 2. Check Profile Completeness
                 val isProfileComplete = !document.getString("contact").isNullOrEmpty() &&
                         !document.getString("address").isNullOrEmpty()
 
-                loadingDialog.dismiss()
-
                 if (isProfileComplete) {
+
                     val role = document.getString("role")
                     NavigationUtils.navigateBasedOnRole(this, role)
                 } else {
-                    NavigationUtils.navigateToProfileSetup(this, user)
+
+                    navigateToProfileSetup(user, fcmToken)
                 }
             } else {
-                createUserProfile(user, fcmToken)
+
+
+                navigateToProfileSetup(user, fcmToken)
             }
         }.addOnFailureListener {
             loadingDialog.dismiss()
@@ -179,29 +184,14 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun createUserProfile(user: FirebaseUser, fcmToken: String) {
-        val newUser = hashMapOf(
-            "email" to (user.email ?: ""),
-            "role" to "user",
-            "shopName" to "",
-            "contact" to "",
-            "address" to "",
-            "photoUrl" to (user.photoUrl?.toString() ?: ""),
-            "createdAt" to System.currentTimeMillis(),
-            "fcmToken" to fcmToken
-        )
-
-        firestore.collection("users").document(user.uid)
-            .set(newUser)
-            .addOnSuccessListener {
-                loadingDialog.dismiss()
-
-                NavigationUtils.navigateToProfileSetup(this, user)
-            }
-            .addOnFailureListener {
-                loadingDialog.dismiss()
-                showToast("Account Creation Failed: ${it.message}")
-            }
+    // Pass FCM Token to Setup so we can save it when the profile is actually created
+    private fun navigateToProfileSetup(user: FirebaseUser, fcmToken: String) {
+        val intent = Intent(this, ProfileSetupActivity::class.java)
+        intent.putExtra("USER_NAME", user.displayName)
+        intent.putExtra("USER_EMAIL", user.email)
+        intent.putExtra("FCM_TOKEN", fcmToken)
+        startActivity(intent)
+        finish()
     }
 
     private fun setupAnimations() {

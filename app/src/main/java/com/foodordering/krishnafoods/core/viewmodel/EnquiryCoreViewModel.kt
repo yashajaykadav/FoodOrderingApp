@@ -32,12 +32,13 @@ class EnquiryCoreViewModel : ViewModel() {
      * - Pass `userId` for USER MODE (Only sees own chat)
      * - Pass `null` for ADMIN MODE (Sees everyone's chats)
      */
+    // In EnquiryCoreViewModel.kt
+
     fun startListening(userId: String? = null) {
-        if (listener != null) return
+        listener?.remove()
 
         _loading.value = true
 
-        // FIXED: Matched function names with Repository
         val query = if (userId == null) {
             EnquiryRepository.getAdminEnquiriesQuery()
         } else {
@@ -47,16 +48,24 @@ class EnquiryCoreViewModel : ViewModel() {
         listener = query.addSnapshotListener { snapshots, e ->
             _loading.value = false
 
-            if (e != null || snapshots == null) {
-                _message.value = "Failed to load data: ${e?.localizedMessage}"
+            if (e != null) {
+                // -----------------------------------------------------------
+                // ADD THIS: Print the full error to Logcat
+                // -----------------------------------------------------------
+                android.util.Log.e("EnquiryError", "------------------------------------------------")
+                android.util.Log.e("EnquiryError", "FIREBASE ERROR: ${e.localizedMessage}")
+                android.util.Log.e("EnquiryError", "If this is a link, CLICK IT ---> ${e.message}")
+                android.util.Log.e("EnquiryError", "------------------------------------------------")
+
+                _message.value = "Error: ${e.localizedMessage}"
                 return@addSnapshotListener
             }
 
-            // Parse documents and extract User ID from path if missing
-            val list = snapshots.documents.mapNotNull { doc ->
-                // Robust way to get ID: users/{userId}/enquiries/{docId}
-                val parentUserId = doc.reference.parent.parent?.id ?: userId ?: return@mapNotNull null
+            if (snapshots == null) return@addSnapshotListener
 
+            // ... rest of your parsing logic ...
+            val list = snapshots.documents.mapNotNull { doc ->
+                val parentUserId = doc.reference.parent.parent?.id ?: userId ?: return@mapNotNull null
                 doc.toObject(Enquiry::class.java)?.copy(
                     id = doc.id,
                     userId = parentUserId
@@ -66,29 +75,27 @@ class EnquiryCoreViewModel : ViewModel() {
             val sortedList = list.sortedBy { it.timestamp }
             _enquiries.value = sortedList
 
-            // If Admin mode, fetch names for the UI
             if (userId == null) {
                 resolveUserNames(sortedList)
             }
         }
     }
-
     /**
      * USER: Send a Message
      */
     fun sendEnquiry(userId: String, message: String) {
         if (message.isBlank()) return
 
-        _loading.value = true
+        // Optional: Keep loading silent or show it
+        // _loading.value = true
         EnquiryRepository.sendEnquiry(
             userId,
             message,
             onSuccess = {
-                _loading.value = false
-                // No toast needed here usually, UI updates automatically via listener
+                // _loading.value = false
             },
             onFailure = { e ->
-                _loading.value = false
+                // _loading.value = false
                 _message.value = "Failed to send: ${e.localizedMessage}"
             }
         )
@@ -128,11 +135,14 @@ class EnquiryCoreViewModel : ViewModel() {
 
     private fun updateLocalList(userId: String, name: String) {
         val currentList = _enquiries.value ?: return
-        val updatedList = currentList.map {
-            if (it.userId == userId) it.copy(userName = name) else it
-        }
-        // Only update LiveData if something actually changed to avoid flickering
-        if (currentList != updatedList) {
+
+        // Optimize: Check if any update is actually needed
+        val needsUpdate = currentList.any { it.userId == userId && it.userName != name }
+
+        if (needsUpdate) {
+            val updatedList = currentList.map {
+                if (it.userId == userId) it.copy(userName = name) else it
+            }
             _enquiries.value = updatedList
         }
     }

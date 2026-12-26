@@ -42,7 +42,6 @@ class DeliveredOrdersActivity : AppCompatActivity() {
         applyEdgeToEdge(binding.root, binding.toolbarDeliveredOrders)
 
         // Status Bar
-        window.statusBarColor = ContextCompat.getColor(this, R.color.colorAccent)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
 
         binding.toolbarDeliveredOrders.setNavigationOnClickListener { finish() }

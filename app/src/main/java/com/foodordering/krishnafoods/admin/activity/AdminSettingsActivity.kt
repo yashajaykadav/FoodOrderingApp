@@ -9,7 +9,9 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.addTextChangedListener
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.foodordering.krishnafoods.admin.adapter.UserAction
 import com.foodordering.krishnafoods.admin.adapter.UserManagementAdapter
@@ -66,8 +68,17 @@ class AdminSettingsActivity : AppCompatActivity() {
 
     private fun observeData() {
         lifecycleScope.launch {
-            viewModel.users.collectLatest { userList ->
-                adapter.submitList(userList)
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.users.collectLatest { userList ->
+                        adapter.submitList(userList)
+                    }
+                }
+                launch {
+                    viewModel.events.collect { message ->
+                        showToast(message)
+                    }
+                }
             }
         }
     }
@@ -78,7 +89,6 @@ class AdminSettingsActivity : AppCompatActivity() {
             return
         }
         viewModel.updateUserRole(user.id, role)
-        showToast("Role updated to $role")
     }
 
     private fun confirmDelete(user: User) {
@@ -91,10 +101,7 @@ class AdminSettingsActivity : AppCompatActivity() {
             .setTitle("Delete ${user.name}?")
             .setMessage("This will permanently remove the user and all their orders/feedback.")
             .setPositiveButton("Delete") { _, _ ->
-                viewModel.deleteUser(user.id,
-                    onSuccess = { showToast("User deleted successfully") },
-                    onError = { showToast("Error: $it") }
-                )
+                viewModel.deleteUser(user.id)
             }
             .setNegativeButton("Cancel", null)
             .show()
