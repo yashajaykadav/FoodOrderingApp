@@ -57,7 +57,7 @@ class OrderSuccessActivity : AppCompatActivity() {
         val orderId = intent.getStringExtra("orderId") ?: "Unknown"
 
         val totalAmountDouble = intent.getDoubleExtra("totalAmount", 0.0)
-        val totalAmountInt = totalAmountDouble.toInt()
+        val totalAmountInt = kotlin.math.round(totalAmountDouble).toInt()
 
         binding.orderIdText.text = getString(R.string.order_id_format, orderId)
 

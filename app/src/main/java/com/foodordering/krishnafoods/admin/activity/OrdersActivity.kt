@@ -10,7 +10,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.foodordering.krishnafoods.R
 import com.foodordering.krishnafoods.admin.adapter.OrderAdapter
@@ -36,9 +38,8 @@ class OrdersActivity : AppCompatActivity() {
         setupRecyclerView()
         setupSearchAndFilter()
 
-        // Initial Load (Select 'All' by default)
+        // Initial Load (checking chipAll triggers OnCheckedChangeListener -> setStatusFilter(null))
         binding.chipGroupFilter.check(R.id.chipAll)
-        viewModel.setStatusFilter(null)
 
         observeViewModel()
     }
@@ -54,9 +55,7 @@ class OrdersActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerView() {
-        // FIX 1: Pass mutableListOf() instead of undefined 'orderList'
         adapter = OrderAdapter(mutableListOf(), this) { order, action, reason ->
-            // Move logic to ViewModel
             viewModel.updateOrderStatus(order, action, reason) { success ->
                 if (success) {
                     Toast.makeText(this, "Order Updated", Toast.LENGTH_SHORT).show()
@@ -94,17 +93,18 @@ class OrdersActivity : AppCompatActivity() {
 
     private fun observeViewModel() {
         lifecycleScope.launch {
-            viewModel.uiOrders.collectLatest { orders ->
-                // FIX 2: Use correct method name 'updateList'
-                adapter.updateList(orders)
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiOrders.collectLatest { orders ->
+                    adapter.updateList(orders)
 
-                // Toggle Empty State
-                if (orders.isEmpty()) {
-                    binding.emptyStateView.visibility = View.VISIBLE
-                    binding.recyclerViewOrders.visibility = View.GONE
-                } else {
-                    binding.emptyStateView.visibility = View.GONE
-                    binding.recyclerViewOrders.visibility = View.VISIBLE
+                    // Toggle Empty State
+                    if (orders.isEmpty()) {
+                        binding.emptyStateView.visibility = View.VISIBLE
+                        binding.recyclerViewOrders.visibility = View.GONE
+                    } else {
+                        binding.emptyStateView.visibility = View.GONE
+                        binding.recyclerViewOrders.visibility = View.VISIBLE
+                    }
                 }
             }
         }

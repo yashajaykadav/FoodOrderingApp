@@ -9,7 +9,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.foodordering.krishnafoods.R
 import com.foodordering.krishnafoods.admin.adapter.OrderAdapter
@@ -50,11 +52,8 @@ class DeliveredOrdersActivity : AppCompatActivity() {
     private fun setupRecyclerView() {
         val layoutManager = LinearLayoutManager(this)
 
-        // FIX: Removed the invalid "as (Order, ...)" cast.
-        // We define the lambda arguments explicitly { order, action, reason -> ... }
-        adapter = OrderAdapter(mutableListOf(), this) { order, action, reason ->
+        adapter = OrderAdapter(mutableListOf(), this) { _, _, _ ->
             // Delivered orders typically don't require Accept/Reject actions.
-            // Leave empty or add logic like "Print Receipt" if needed later.
         }
 
         // Reuse the EndlessScrollListener module
@@ -71,28 +70,31 @@ class DeliveredOrdersActivity : AppCompatActivity() {
 
     private fun observeViewModel() {
         lifecycleScope.launch {
-            viewModel.orders.collectLatest { orders ->
-                // Ensure your Adapter has this method defined
-                adapter.updateList(orders)
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.orders.collectLatest { orders ->
+                        adapter.updateList(orders)
 
-                if (orders.isNotEmpty()) {
-                    binding.tvEmpty.isVisible = false
-                    binding.recyclerViewDeliveredOrders.isVisible = true
-                } else if (!viewModel.isLoading.value) {
-                    binding.tvEmpty.isVisible = true
-                    binding.recyclerViewDeliveredOrders.isVisible = false
+                        if (orders.isNotEmpty()) {
+                            binding.tvEmpty.isVisible = false
+                            binding.recyclerViewDeliveredOrders.isVisible = true
+                        } else if (!viewModel.isLoading.value) {
+                            binding.tvEmpty.isVisible = true
+                            binding.recyclerViewDeliveredOrders.isVisible = false
+                        }
+                    }
                 }
-            }
-        }
 
-        lifecycleScope.launch {
-            viewModel.isLoading.collectLatest { isLoading ->
-                scrollListener.setLoading(isLoading)
-                // Only show main loader on initial load (adapter empty), not during pagination
-                if (isLoading && adapter.itemCount == 0) {
-                    binding.lottieLoading.visibility = View.VISIBLE
-                } else {
-                    binding.lottieLoading.visibility = View.GONE
+                launch {
+                    viewModel.isLoading.collectLatest { isLoading ->
+                        scrollListener.setLoading(isLoading)
+                        // Only show main loader on initial load (adapter empty), not during pagination
+                        if (isLoading && adapter.itemCount == 0) {
+                            binding.lottieLoading.visibility = View.VISIBLE
+                        } else {
+                            binding.lottieLoading.visibility = View.GONE
+                        }
+                    }
                 }
             }
         }

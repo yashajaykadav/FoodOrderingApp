@@ -159,6 +159,9 @@ class LoginActivity : AppCompatActivity() {
 
                 if (fcmToken.isNotEmpty()) {
                     userRef.update("fcmToken", fcmToken)
+                        .addOnFailureListener { e ->
+                            android.util.Log.w("LoginActivity", "Failed to update FCM token", e)
+                        }
                 }
 
                 // 2. Check Profile Completeness
@@ -179,6 +182,7 @@ class LoginActivity : AppCompatActivity() {
                 navigateToProfileSetup(user, fcmToken)
             }
         }.addOnFailureListener {
+            if (isDestroyed || isFinishing) return@addOnFailureListener
             loadingDialog.dismiss()
             showToast("Database Error: ${it.message}")
         }
@@ -194,6 +198,9 @@ class LoginActivity : AppCompatActivity() {
         finish()
     }
 
+    private val animationHandler = Handler(Looper.getMainLooper())
+    private var animationRunnable: Runnable? = null
+
     private fun setupAnimations() {
         val animationSet = AnimationSet(true).apply {
             addAnimation(AnimationUtils.loadAnimation(this@LoginActivity, R.anim.scale_up))
@@ -201,8 +208,19 @@ class LoginActivity : AppCompatActivity() {
             addAnimation(AnimationUtils.loadAnimation(this@LoginActivity, R.anim.slide_up))
             duration = 1500
         }
-        Handler(Looper.getMainLooper()).postDelayed({
-            binding.logo.startAnimation(animationSet)
-        }, 500)
+        animationRunnable = Runnable {
+            if (!isDestroyed && !isFinishing) {
+                binding.logo.startAnimation(animationSet)
+            }
+        }.also { animationHandler.postDelayed(it, 500) }
+    }
+
+    override fun onDestroy() {
+        animationRunnable?.let { animationHandler.removeCallbacks(it) }
+        animationRunnable = null
+        if (::loadingDialog.isInitialized && loadingDialog.isShowing()) {
+            loadingDialog.dismiss()
+        }
+        super.onDestroy()
     }
 }

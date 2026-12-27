@@ -53,9 +53,6 @@
         <activity
             android:name=".admin.activity.DeliveredOrdersActivity"
             android:exported="false" />
-        <activity
-            android:name=".admin.activity.OrderDetailsActivity"
-            android:exported="false" />
 
         <!-- Firebase Messaging -->
         <service

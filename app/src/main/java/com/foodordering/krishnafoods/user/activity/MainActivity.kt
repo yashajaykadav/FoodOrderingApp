@@ -49,6 +49,23 @@ class MainActivity : AppCompatActivity() {
 
         setupWindowInsets()
         setupUI()
+        handleNotificationIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationIntent(intent)
+    }
+
+    private fun handleNotificationIntent(intent: Intent?) {
+        val openOrders = intent?.getBooleanExtra("OPEN_ORDERS_TAB", false) == true ||
+            intent?.getStringExtra("NAVIGATE_TO") == "ORDERS"
+        if (openOrders) {
+            binding.viewPager.currentItem = 2
+            intent?.removeExtra("OPEN_ORDERS_TAB")
+            intent?.removeExtra("NAVIGATE_TO")
+        }
     }
 
     private fun setupWindowInsets() {

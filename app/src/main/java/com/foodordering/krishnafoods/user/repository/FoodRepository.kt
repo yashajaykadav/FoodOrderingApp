@@ -52,7 +52,9 @@ class FoodRepository {
                 .await()
 
             q.documents.forEach { snap ->
-                snap.toObject(FoodItem::class.java)?.let { results.add(it) }
+                snap.toObject(FoodItem::class.java)?.apply {
+                    if (id.isBlank()) id = snap.id
+                }?.let { results.add(it) }
             }
         }
         return results

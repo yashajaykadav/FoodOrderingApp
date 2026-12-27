@@ -13,12 +13,20 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 
+import java.util.concurrent.TimeUnit
+
 class NotificationService() {
 
-    private val client = OkHttpClient()
+    companion object {
+        private val client = OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(20, TimeUnit.SECONDS)
+            .build()
 
-    // ✅ YOUR RENDER URL (Added /send-notification endpoint)
-    private val BACKEND_URL = "https://notification-backend-wwor.onrender.com/send-notification"
+        // Render backend endpoint for sending FCM notifications
+        private const val BACKEND_URL = "https://notification-backend-wwor.onrender.com/send-notification"
+    }
 
     /**
      * Call this function from ViewModel when status updates
@@ -31,7 +39,6 @@ class NotificationService() {
     ) = withContext(Dispatchers.IO) {
         try {
             // 1. Fetch User's FCM Token from Firestore
-            // We need this because your backend sends the message to a specific token
             val db = FirebaseFirestore.getInstance()
             val userSnap = db.collection("users").document(userId).get().await()
             val fcmToken = userSnap.getString("fcmToken")
@@ -41,7 +48,7 @@ class NotificationService() {
                 return@withContext
             }
 
-            // 2. Prepare JSON Payload matching your Node.js code
+            // 2. Prepare JSON Payload matching Node.js backend
             val json = JSONObject().apply {
                 put("userId", userId)
                 put("orderId", orderId)
@@ -56,14 +63,13 @@ class NotificationService() {
                 .post(json.toString().toRequestBody("application/json".toMediaType()))
                 .build()
 
-            val response = client.newCall(request).execute()
-
-            if (response.isSuccessful) {
-                Log.d("NotificationService", "Notification Sent Successfully")
-            } else {
-                Log.e("NotificationService", "Failed: ${response.code} ${response.message}")
+            client.newCall(request).execute().use { response ->
+                if (response.isSuccessful) {
+                    Log.d("NotificationService", "Notification Sent Successfully")
+                } else {
+                    Log.e("NotificationService", "Failed: ${response.code} ${response.message}")
+                }
             }
-            response.close()
 
         } catch (e: Exception) {
             Log.e("NotificationService", "Error sending notification", e)

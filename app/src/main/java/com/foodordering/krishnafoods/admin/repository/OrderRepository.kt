@@ -6,7 +6,9 @@ import com.foodordering.krishnafoods.admin.model.Order
 import com.foodordering.krishnafoods.admin.util.FirestoreMapper
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import kotlinx.coroutines.tasks.await
+import kotlin.math.roundToInt
 
 class OrderRepository {
     private val db = FirebaseFirestore.getInstance()
@@ -19,6 +21,7 @@ class OrderRepository {
 
         var query = db.collection("orders")
             .whereEqualTo("status", status)
+            .orderBy("orderDate", Query.Direction.DESCENDING)
             .limit(pageSize)
 
         if (lastDoc != null) {
@@ -32,7 +35,7 @@ class OrderRepository {
             Order(
                 orderId = doc.id,
                 shopName = doc.getString("shopName") ?: "Unknown",
-                totalAmount = (doc.get("totalAmount") as? Number)?.toInt() ?: 0,
+                totalAmount = (doc.get("totalAmount") as? Number)?.toDouble()?.roundToInt() ?: 0,
                 status = doc.getString("status") ?: status,
                 userId = doc.getString("userId") ?: "N/A",
                 address = doc.getString("address") ?: "No Address",

@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.foodordering.krishnafoods.admin.repository.AdminRepository
 import com.foodordering.krishnafoods.admin.util.ImageHelper
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -75,6 +76,14 @@ class AddItemViewModel(application: Application) : AndroidViewModel(application)
             _statusMessage.value = Result.failure(Exception("Please fill all fields"))
             return
         }
+        if (origPrice <= 0) {
+            _statusMessage.value = Result.failure(Exception("Original price must be greater than zero"))
+            return
+        }
+        if (offPrice <= 0 || offPrice > origPrice) {
+            _statusMessage.value = Result.failure(Exception("Offer price must be positive and not exceed original price"))
+            return
+        }
         if (imageUri == null) {
             _statusMessage.value = Result.failure(Exception("Please select an image"))
             return
@@ -114,6 +123,8 @@ class AddItemViewModel(application: Application) : AndroidViewModel(application)
 
                 _statusMessage.value = Result.success("Food Item Added Successfully")
 
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _statusMessage.value = Result.failure(e)
             } finally {

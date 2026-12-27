@@ -11,23 +11,35 @@ import com.google.firebase.messaging.RemoteMessage
 class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
+        val data = remoteMessage.data
+        val targetIsAdmin = data["role"].equals("admin", ignoreCase = true) ||
+            data["target"].equals("admin", ignoreCase = true)
+        val orderId = data["orderId"]
+
         // 1. Check for standard Notification Payload
         remoteMessage.notification?.let {
             NotificationHelper.showNotification(
                 applicationContext,
                 it.title ?: "New Update",
                 it.body ?: "Check dashboard",
-                remoteMessage.data["orderId"] // Extract Order ID if available
+                orderId,
+                targetIsAdmin
             )
+            return
         }
 
         // 2. Fallback: Check Data Payload if Notification Payload is empty
-        if (remoteMessage.notification == null && remoteMessage.data.isNotEmpty()) {
-            val title = remoteMessage.data["title"] ?: "Order Update"
-            val body = remoteMessage.data["body"] ?: "Status changed"
-            val orderId = remoteMessage.data["orderId"]
+        if (data.isNotEmpty()) {
+            val title = data["title"] ?: "Order Update"
+            val body = data["body"] ?: "Status changed"
 
-            NotificationHelper.showNotification(applicationContext, title, body, orderId)
+            NotificationHelper.showNotification(
+                applicationContext,
+                title,
+                body,
+                orderId,
+                targetIsAdmin
+            )
         }
     }
 

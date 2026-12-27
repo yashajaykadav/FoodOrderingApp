@@ -11,7 +11,9 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.foodordering.krishnafoods.R
 import com.foodordering.krishnafoods.admin.adapter.AdvertisementAdapter
@@ -84,34 +86,38 @@ class ManageAdvertisementActivity : AppCompatActivity() {
     }
 
     private fun observeViewModel() {
-        // Observe Ads List
         lifecycleScope.launch {
-            viewModel.ads.collectLatest { ads ->
-                adapter.submitList(ads)
-                binding.tvEmptyState.visibility = if (ads.isEmpty()) View.VISIBLE else View.GONE
-            }
-        }
-
-        // Observe Loading State
-        lifecycleScope.launch {
-            viewModel.isLoading.collectLatest { loading ->
-                binding.btnAddAd.isEnabled = !loading
-                binding.btnAddAd.text = if (loading) "Processing..." else
-                    (if (currentAdId == null) "Upload Advertisement" else "Update Advertisement")
-            }
-        }
-
-        // Observe Success/Failure Messages
-        lifecycleScope.launch {
-            viewModel.operationStatus.collectLatest { result ->
-                result?.let {
-                    if (it.isSuccess) {
-                        Toast.makeText(this@ManageAdvertisementActivity, it.getOrNull(), Toast.LENGTH_SHORT).show()
-                        resetForm()
-                    } else {
-                        Toast.makeText(this@ManageAdvertisementActivity, "Error: ${it.exceptionOrNull()?.message}", Toast.LENGTH_SHORT).show()
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // Observe Ads List
+                launch {
+                    viewModel.ads.collectLatest { ads ->
+                        adapter.submitList(ads)
+                        binding.tvEmptyState.visibility = if (ads.isEmpty()) View.VISIBLE else View.GONE
                     }
-                    viewModel.resetStatus()
+                }
+
+                // Observe Loading State
+                launch {
+                    viewModel.isLoading.collectLatest { loading ->
+                        binding.btnAddAd.isEnabled = !loading
+                        binding.btnAddAd.text = if (loading) "Processing..." else
+                            (if (currentAdId == null) "Upload Advertisement" else "Update Advertisement")
+                    }
+                }
+
+                // Observe Success/Failure Messages
+                launch {
+                    viewModel.operationStatus.collectLatest { result ->
+                        result?.let {
+                            if (it.isSuccess) {
+                                Toast.makeText(this@ManageAdvertisementActivity, it.getOrNull(), Toast.LENGTH_SHORT).show()
+                                resetForm()
+                            } else {
+                                Toast.makeText(this@ManageAdvertisementActivity, "Error: ${it.exceptionOrNull()?.message}", Toast.LENGTH_SHORT).show()
+                            }
+                            viewModel.resetStatus()
+                        }
+                    }
                 }
             }
         }

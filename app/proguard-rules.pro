@@ -14,12 +14,9 @@
 # Keep enums
 -keepclassmembers enum * { *; }
 
-# Google Mobile Ads SDK
--keep class com.google.android.gms.ads.** { *; }
-
 # --- Your App's Model & ViewModel Classes ---
 # Keeps all data models (Firebase/Gson serialization safe)
--keep class com.foodordering.krishnafoods.models.** { *; }
+-keep class com.foodordering.krishnafoods.core.model.** { *; }
 -keep class com.foodordering.krishnafoods.admin.model.** { *; }
 
 # Keeps ViewModels (Lifecycle safe)

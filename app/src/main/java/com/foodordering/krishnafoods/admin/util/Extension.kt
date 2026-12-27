@@ -8,7 +8,6 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.toColorInt
 import com.bumptech.glide.Glide
 import com.foodordering.krishnafoods.R
 import com.google.firebase.firestore.WriteBatch
@@ -59,16 +58,9 @@ fun WriteBatch.deleteAllInSnapshot(snapshot: QuerySnapshot): WriteBatch {
     return this
 }
 fun CardView.setOrderStatusColor(status: String, tvStatus: TextView) {
-    val (bgColor, textColor) = when (status) {
-        "Pending" -> Pair("#FFF3CD", "#856404")
-        "Accepted" -> Pair("#D4EDDA", "#155724")
-        "Rejected" -> Pair("#F8D7DA", "#721C24")
-        "Delivered" -> Pair("#D1ECF1", "#0C5460")
-        else -> Pair("#E0E0E0", "#424242")
-    }
-
-    setCardBackgroundColor(bgColor.toColorInt())
-    tvStatus.setTextColor(textColor.toColorInt())
+    val (bgColor, textColor) = resolveOrderStatusColors(status)
+    setCardBackgroundColor(ContextCompat.getColor(context, bgColor))
+    tvStatus.setTextColor(ContextCompat.getColor(context, textColor))
 }
 
 

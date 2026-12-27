@@ -74,10 +74,17 @@ object CartManager {
         val json = prefs.getString(KEY_CART_ITEMS, null)
 
         if (!json.isNullOrEmpty()) {
-            val type = object : TypeToken<List<FoodItem>>() {}.type
-            val loadedItems: List<FoodItem> = Gson().fromJson(json, type)
-            cartItems.clear()
-            cartItems.addAll(loadedItems)
+            try {
+                val type = object : TypeToken<List<FoodItem>>() {}.type
+                val loadedItems: List<FoodItem>? = Gson().fromJson(json, type)
+                cartItems.clear()
+                if (loadedItems != null) {
+                    cartItems.addAll(loadedItems)
+                }
+            } catch (_: Exception) {
+                cartItems.clear()
+                prefs.edit { remove(KEY_CART_ITEMS) }
+            }
         }
     }
 }
