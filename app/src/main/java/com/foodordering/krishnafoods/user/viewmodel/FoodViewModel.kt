@@ -14,10 +14,44 @@ class FoodViewModel : ViewModel() {
     private val _categories = MutableLiveData<List<String>>()
     val categories: LiveData<List<String>> get() = _categories
 
+    private val _errorMessage = MutableLiveData<String?>()
+    val errorMessage: LiveData<String?> get() = _errorMessage
+
+    private val _selectedCategory = MutableLiveData<String?>(null)
+    val selectedCategory: LiveData<String?> get() = _selectedCategory
+
+    private val _searchQuery = MutableLiveData("")
+    val searchQuery: LiveData<String> get() = _searchQuery
+
     fun startListeningToFoodItems() {
         repository.listenToFoodItems(
-            onResult = { foodList -> _foodItems.value = foodList },
-            onError = { _foodItems.value = emptyList() }
+            onResult = { foodList ->
+                val sortedList = foodList.sortedBy { it.name.lowercase() }
+                _errorMessage.value = null
+                _foodItems.value = sortedList
+
+                // Derive categories directly from the live product stream (avoids extra Firestore read)
+                val derivedCategories = sortedList
+                    .map { it.category.trim() }
+                    .filter { it.isNotEmpty() }
+                    .distinct()
+                    .sorted()
+                if (_categories.value != derivedCategories) {
+                    _categories.value = derivedCategories
+                }
+
+                // Clear active category only if it no longer exists in the catalog
+                val currentCategory = _selectedCategory.value
+                if (currentCategory != null && currentCategory !in derivedCategories) {
+                    _selectedCategory.value = null
+                }
+            },
+            onError = { err ->
+                _errorMessage.value = err.message ?: "Failed to load products"
+                if (_foodItems.value == null) {
+                    _foodItems.value = emptyList()
+                }
+            }
         )
     }
 
@@ -25,9 +59,36 @@ class FoodViewModel : ViewModel() {
         repository.stopListening()
     }
 
-    fun fetchCategories() {
-        repository.getCategories { categoryList ->
-            _categories.value = categoryList
+    fun setSelectedCategory(category: String?) {
+        _selectedCategory.value = category?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
+    fun setSearchQuery(query: String) {
+        _searchQuery.value = query
+    }
+
+    fun clearFilters() {
+        _selectedCategory.value = null
+        _searchQuery.value = ""
+    }
+
+    fun getFilteredItems(): List<FoodItem> {
+        val allItems = _foodItems.value.orEmpty()
+        val category = _selectedCategory.value
+        val query = _searchQuery.value.orEmpty().trim().lowercase()
+
+        return allItems.filter { item ->
+            val matchesCategory = category == null || item.category.trim() == category
+            val matchesQuery = query.isEmpty() ||
+                item.name.lowercase().contains(query) ||
+                item.category.lowercase().contains(query) ||
+                item.weight.lowercase().contains(query)
+            matchesCategory && matchesQuery
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        repository.stopListening()
     }
 }

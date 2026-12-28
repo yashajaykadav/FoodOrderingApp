@@ -1,36 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/foodCard"
+    style="@style/Kf.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="6dp"
     android:clickable="true"
     android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
-    app:cardBackgroundColor="@android:color/white"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
-    app:strokeColor="#EAEAEA"
-    app:strokeWidth="1dp">
+    android:foreground="?attr/selectableItemBackground">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingBottom="12dp">
+        android:paddingBottom="@dimen/space_sm">
 
         <ImageView
             android:id="@+id/foodImage"
             android:layout_width="0dp"
-            android:layout_height="128dp"
-            android:background="#F5F5F5"
+            android:layout_height="140dp"
+            android:background="@color/image_placeholder_bg"
             android:contentDescription="@string/food_image_description"
             android:scaleType="centerCrop"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            tools:src="@drawable/ic_launcher_background" />
+            tools:src="@drawable/default_img" />
+
+        <TextView
+            android:id="@+id/discountBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_discount_badge"
+            android:elevation="2dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:textColor="@color/status_delivered_text"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="@id/foodImage"
+            app:layout_constraintTop_toTopOf="@id/foodImage"
+            tools:text="20% OFF"
+            tools:visibility="visible" />
 
         <TextView
             android:id="@+id/foodWeight"
@@ -42,7 +57,7 @@
             android:elevation="2dp"
             android:paddingHorizontal="8dp"
             android:paddingVertical="3dp"
-            android:textColor="#424242"
+            android:textColor="@color/text_primary"
             android:textSize="11sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@id/foodImage"
@@ -50,47 +65,93 @@
             tools:text="500g" />
 
         <TextView
+            android:id="@+id/foodCategory"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_sm"
+            android:layout_marginTop="10dp"
+            android:ellipsize="end"
+            android:letterSpacing="0.03"
+            android:maxLines="1"
+            android:textAllCaps="true"
+            android:textColor="@color/text_secondary"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/foodImage"
+            tools:text="Namkeen" />
+
+        <TextView
             android:id="@+id/foodName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginEnd="12dp"
+            android:layout_marginHorizontal="@dimen/space_sm"
+            android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
             android:lineSpacingExtra="1dp"
             android:maxLines="2"
             android:minLines="2"
-            android:textColor="#212121"
+            android:textColor="@color/text_primary"
             android:textSize="14sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/foodImage"
-            tools:text="Paneer Butter Masala" />
+            app:layout_constraintTop_toBottomOf="@id/foodCategory"
+            tools:text="Spicy Ratlami Sev" />
 
-        <TextView
-            android:id="@+id/foodOfferPrice"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/priceColumn"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_sm"
             android:layout_marginTop="8dp"
-            android:fontFamily="sans-serif-black"
-            android:textColor="#E53935"
-            android:textSize="15sp"
-            app:layout_constraintStart_toStartOf="@id/foodName"
-            app:layout_constraintTop_toBottomOf="@id/foodName"
-            tools:text="₹120" />
+            android:layout_marginEnd="6dp"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/quickAddButton"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/foodName">
 
-        <TextView
-            android:id="@+id/foodOriginalPrice"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:textColor="#9E9E9E"
-            android:textSize="12sp"
-            android:background="@null"
-            app:layout_constraintBaseline_toBaselineOf="@id/foodOfferPrice"
-            app:layout_constraintStart_toEndOf="@id/foodOfferPrice"
-            tools:text="₹150" />
+            <TextView
+                android:id="@+id/foodOfferPrice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-black"
+                android:textColor="@color/price_accent"
+                android:textSize="16sp"
+                tools:text="₹120" />
+
+            <TextView
+                android:id="@+id/foodOriginalPrice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                tools:text="₹150" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/quickAddButton"
+            style="@style/Widget.Material3.Button.IconButton.Filled"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="@dimen/space_sm"
+            android:backgroundTint="@color/brand_primary"
+            android:contentDescription="@string/add_to_cart"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            app:cornerRadius="12dp"
+            app:icon="@drawable/ic_add_24"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="20dp"
+            app:iconTint="@color/white"
+            app:layout_constraintBottom_toBottomOf="@id/priceColumn"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/priceColumn" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

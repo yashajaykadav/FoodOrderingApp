@@ -14,13 +14,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
-import android.widget.LinearLayout
+import android.view.inputmethod.EditorInfo
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -33,37 +34,34 @@ import com.foodordering.krishnafoods.user.adapter.BannerAdapter
 import com.foodordering.krishnafoods.user.adapter.FoodAdapter
 import com.foodordering.krishnafoods.user.manager.BannerManager
 import com.foodordering.krishnafoods.user.manager.CartManager
+import com.foodordering.krishnafoods.user.util.AppUpdateHelper
 import com.foodordering.krishnafoods.user.util.GridSpacingItemDecoration
 import com.foodordering.krishnafoods.user.util.fadeIn
 import com.foodordering.krishnafoods.user.util.slideDownAndHide
 import com.foodordering.krishnafoods.user.util.slideUpAndShow
+import com.foodordering.krishnafoods.user.util.vibrateDevice
 import com.foodordering.krishnafoods.user.viewmodel.FoodItem
 import com.foodordering.krishnafoods.user.viewmodel.FoodViewModel
-import com.google.android.material.badge.BadgeDrawable
-import com.google.android.material.badge.BadgeUtils
-import com.google.android.material.badge.ExperimentalBadgeUtils
+import com.google.android.material.chip.Chip
 import com.google.firebase.firestore.FirebaseFirestore
-import com.foodordering.krishnafoods.user.util.AppUpdateHelper
+import kotlin.math.roundToInt
 
-@ExperimentalBadgeUtils
 class MenuFragment : Fragment() {
 
     private companion object {
         const val CART_TAB_INDEX = 1
-        const val GRID_SPAN = 3
-        const val GRID_SPACING = 8
+        const val GRID_SPAN = 2
+        const val GRID_SPACING_DP = 10
+        const val MAX_QUANTITY = 99
     }
 
     private var _binding: UserFragmentMenuBinding? = null
     private val binding get() = _binding!!
 
-    // External Logic Managers
     private lateinit var bannerManager: BannerManager
     private lateinit var foodAdapter: FoodAdapter
-
-    // UI State
-    private var cartBadge: BadgeDrawable? = null
-    private var selectedCategory: String? = null
+    private var isUpdatingChips = false
+    private var isSyncingSearch = false
 
     private val foodViewModel: FoodViewModel by viewModels()
     private val updateLauncher = registerForActivityResult(
@@ -73,10 +71,6 @@ class MenuFragment : Fragment() {
             // Optional: Handle if user cancelled the update
         }
     }
-
-    // ---------------------------
-    // Lifecycle
-    // ---------------------------
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -88,8 +82,12 @@ class MenuFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Initialize Manager
         bannerManager = BannerManager(binding.heroViewPager, viewLifecycleOwner.lifecycleScope)
+
+        parentFragmentManager.setFragmentResultListener(
+            FoodDetailDialogFragment.RESULT_KEY_CART_UPDATED,
+            viewLifecycleOwner
+        ) { _, _ -> updateCartUI() }
 
         setupUI()
         setupObservers()
@@ -104,7 +102,9 @@ class MenuFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        bannerManager.startAutoScroll()
+        if (binding.heroViewPager.isVisible) {
+            bannerManager.startAutoScroll()
+        }
         updateCartUI()
     }
 
@@ -119,36 +119,64 @@ class MenuFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        try {
-            cartBadge?.let { BadgeUtils.detachBadgeDrawable(it, binding.viewCartButton) }
-        } catch (e: Exception) { /* Safe detach */ }
-
+        bannerManager.stopAutoScroll()
+        bannerManager.detachPageCallback()
         binding.recyclerView.adapter = null
         binding.heroViewPager.adapter = null
         _binding = null
         super.onDestroyView()
     }
 
-    // ---------------------------
-    // UI Setup
-    // ---------------------------
-
     private fun setupUI() {
-        // RecyclerView Setup
-        foodAdapter = FoodAdapter(mutableListOf()) { foodItem ->
-            showFoodDetailDialog(foodItem)
-        }
+        foodAdapter = FoodAdapter(
+            foodList = mutableListOf(),
+            onItemClick = { foodItem -> showFoodDetailDialog(foodItem) },
+            onQuickAddClick = { foodItem -> handleQuickAdd(foodItem) }
+        )
 
+        val spacingPx = (GRID_SPACING_DP * resources.displayMetrics.density).roundToInt()
         binding.recyclerView.apply {
             layoutManager = GridLayoutManager(requireContext(), GRID_SPAN)
             adapter = foodAdapter
-            addItemDecoration(GridSpacingItemDecoration(GRID_SPAN, GRID_SPACING, true))
+            addItemDecoration(GridSpacingItemDecoration(GRID_SPAN, spacingPx, true))
+            setHasFixedSize(false)
         }
 
-        // Click Listeners
+        // Restore search text if ViewModel already has one
+        val existingQuery = foodViewModel.searchQuery.value.orEmpty()
+        if (existingQuery.isNotEmpty()) {
+            isSyncingSearch = true
+            binding.searchInput.setText(existingQuery)
+            binding.searchInput.setSelection(existingQuery.length)
+            isSyncingSearch = false
+        }
+
+        binding.searchInput.doAfterTextChanged { text ->
+            if (!isSyncingSearch) {
+                foodViewModel.setSearchQuery(text?.toString().orEmpty())
+                applyFilters()
+            }
+        }
+        binding.searchInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                binding.searchInput.clearFocus()
+                true
+            } else {
+                false
+            }
+        }
+
+        binding.categoryChipGroup.setOnCheckedStateChangeListener { group, checkedIds ->
+            if (isUpdatingChips) return@setOnCheckedStateChangeListener
+            val selectedId = checkedIds.firstOrNull()
+            val chip = selectedId?.let { group.findViewById<Chip>(it) }
+            val tagCategory = chip?.tag as? String
+            foodViewModel.setSelectedCategory(tagCategory)
+            applyFilters()
+        }
+
         binding.viewCartButton.setOnClickListener { navigateToCart() }
 
-        // Edge-to-Edge
         ViewCompat.setOnApplyWindowInsetsListener(binding.appBarLayout) { v, insets ->
             val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(0, sysBars.top, 0, 0)
@@ -157,36 +185,36 @@ class MenuFragment : Fragment() {
     }
 
     private fun setupObservers() {
-        foodViewModel.foodItems.observe(viewLifecycleOwner) { foodList ->
+        foodViewModel.foodItems.observe(viewLifecycleOwner) {
             showLoading(false)
-            if (foodList.isEmpty()) {
-                showEmptyState(true)
-            } else {
-                showEmptyState(false)
-                foodAdapter.updateList(foodList)
-                // Re-apply filter if category was selected
-                filterFoodByCategory(selectedCategory)
-            }
+            applyFilters()
         }
 
         foodViewModel.categories.observe(viewLifecycleOwner) { categories ->
-            setupCategoryButtons(categories)
+            setupCategoryChips(categories)
+        }
+
+        foodViewModel.errorMessage.observe(viewLifecycleOwner) { errorMsg ->
+            if (errorMsg != null && foodViewModel.foodItems.value.isNullOrEmpty()) {
+                showLoading(false)
+                showErrorState()
+            }
         }
     }
 
-    // ---------------------------
-    // Data Loading
-    // ---------------------------
-
     private fun loadData() {
-        showLoading(true)
-        foodViewModel.fetchCategories()
+        showLoading(foodViewModel.foodItems.value.isNullOrEmpty())
         fetchBanners()
+    }
+
+    private fun setBannerVisible(visible: Boolean) {
+        binding.heroViewPager.isVisible = visible
+        binding.dotsIndicator.isVisible = visible
     }
 
     private fun fetchBanners() {
         if (!isNetworkAvailable()) {
-            binding.heroViewPager.isVisible = false
+            setBannerVisible(false)
             return
         }
 
@@ -204,114 +232,149 @@ class MenuFragment : Fragment() {
                     adapter.submitList(urls)
                     binding.dotsIndicator.setViewPager2(binding.heroViewPager)
 
-                    // Delegate complex logic to BannerManager
                     bannerManager.setupTransformer()
                     bannerManager.attachPageCallback()
                     bannerManager.startAutoScroll()
 
-                    binding.heroViewPager.fadeIn() // Using Extension
+                    setBannerVisible(true)
+                    binding.heroViewPager.fadeIn()
                 } else {
-                    binding.heroViewPager.isVisible = false
+                    setBannerVisible(false)
                 }
             }
             .addOnFailureListener {
                 if (isAdded && _binding != null) {
-                    binding.heroViewPager.isVisible = false
+                    setBannerVisible(false)
                 }
             }
     }
 
-    // ---------------------------
-    // Category Logic
-    // ---------------------------
+    private fun setupCategoryChips(categories: List<String>) {
+        val group = binding.categoryChipGroup
+        isUpdatingChips = true
+        group.removeAllViews()
 
-    private fun setupCategoryButtons(categories: List<String>) {
-        binding.categoryContainer.removeAllViews()
-        selectedCategory = null
+        val activeCategory = foodViewModel.selectedCategory.value
 
-        // Add "All" button
-        binding.categoryContainer.addView(createCategoryButton("All"))
+        val allChip = createCategoryChip(getString(R.string.category_all), null)
+        group.addView(allChip)
 
-        // Add dynamic buttons
+        var chipToCheckId = allChip.id
         categories.forEach { category ->
-            binding.categoryContainer.addView(createCategoryButton(category))
+            val chip = createCategoryChip(category, category)
+            group.addView(chip)
+            if (category == activeCategory) {
+                chipToCheckId = chip.id
+            }
+        }
+
+        binding.categoryScrollView.isVisible = categories.isNotEmpty()
+        group.check(chipToCheckId)
+        isUpdatingChips = false
+    }
+
+    private fun createCategoryChip(label: String, categoryTag: String?): Chip {
+        val ctx = requireContext()
+        val strokeWidthPx = resources.displayMetrics.density
+        return Chip(ctx).apply {
+            id = View.generateViewId()
+            text = label
+            tag = categoryTag
+            isCheckable = true
+            isCheckedIconVisible = false
+            ensureAccessibleTouchTarget(0)
+            minHeight = (36 * resources.displayMetrics.density).roundToInt()
+            chipBackgroundColor = ContextCompat.getColorStateList(ctx, R.color.kf_chip_bg)
+            setTextColor(ContextCompat.getColorStateList(ctx, R.color.kf_chip_text))
+            chipStrokeColor = ContextCompat.getColorStateList(ctx, R.color.card_stroke_subtle)
+            chipStrokeWidth = strokeWidthPx
+            textSize = 13f
         }
     }
 
-    private fun createCategoryButton(category: String): Button {
-        return Button(requireContext()).apply {
-            text = category
-            textSize = 14f
-            setPadding(16, 8, 16, 8)
-
-            // Layout params with margin
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = 12 }
-
-            // Initial Style
-            val isSelected = category == "All" && selectedCategory == null
-            applyButtonStyle(this, isSelected)
-
-            setOnClickListener { onCategorySelected(category) }
-        }
-    }
-
-    private fun onCategorySelected(category: String) {
-        selectedCategory = if (category == "All") null else category
-
-        // Loop through all buttons to update styles
-        for (i in 0 until binding.categoryContainer.childCount) {
-            val button = binding.categoryContainer.getChildAt(i) as? Button ?: continue
-            val isBtnSelected = button.text == category
-            applyButtonStyle(button, isBtnSelected)
-        }
-
-        filterFoodByCategory(selectedCategory)
-    }
-
-    private fun applyButtonStyle(button: Button, isSelected: Boolean) {
-        val bgRes = if (isSelected) R.drawable.category_selected_bg else R.drawable.category_unselected_bg
-        val textColorRes = if (isSelected) R.color.white else R.color.colorAccent
-
-        button.setBackgroundResource(bgRes)
-        button.setTextColor(ContextCompat.getColor(requireContext(), textColorRes))
-    }
-
-    private fun filterFoodByCategory(category: String?) {
+    private fun applyFilters() {
         val allItems = foodViewModel.foodItems.value ?: return
-        val filtered = if (category == null) allItems else allItems.filter { it.category == category }
+        val filtered = foodViewModel.getFilteredItems()
+        val isFiltering = !foodViewModel.selectedCategory.value.isNullOrBlank() ||
+            foodViewModel.searchQuery.value.orEmpty().isNotBlank()
 
         foodAdapter.updateList(filtered)
-        binding.recyclerView.fadeIn() // Using Extension
-        showEmptyState(filtered.isEmpty())
+
+        when {
+            filtered.isNotEmpty() -> {
+                binding.emptyStateView.isVisible = false
+                binding.recyclerView.isVisible = true
+                updateCartUI()
+            }
+            allItems.isEmpty() && foodViewModel.errorMessage.value != null -> {
+                showErrorState()
+            }
+            isFiltering -> {
+                showEmptyState(
+                    title = getString(R.string.no_items_found),
+                    message = getString(R.string.empty_filter_hint),
+                    actionLabel = getString(R.string.clear_filters)
+                ) {
+                    resetFilters()
+                }
+            }
+            else -> {
+                showEmptyState(
+                    title = getString(R.string.no_items_found),
+                    message = getString(R.string.empty_catalog_hint),
+                    actionLabel = null,
+                    action = null
+                )
+            }
+        }
     }
 
-    // ---------------------------
-    // Cart & Navigation
-    // ---------------------------
+    private fun resetFilters() {
+        foodViewModel.clearFilters()
+        isSyncingSearch = true
+        binding.searchInput.text?.clear()
+        isSyncingSearch = false
+        setupCategoryChips(foodViewModel.categories.value.orEmpty())
+        applyFilters()
+    }
 
-    private fun updateCartUI() {
-        val count = CartManager.getCartItems().size
-
-        // Initialize Badge if null
-        if (cartBadge == null) {
-            val badge = BadgeDrawable.create(requireContext()).apply {
-                badgeGravity = BadgeDrawable.TOP_END
-                backgroundColor = ContextCompat.getColor(requireContext(), R.color.red)
-                isVisible = true
-            }
-            cartBadge = badge
-            BadgeUtils.attachBadgeDrawable(badge, binding.viewCartButton)
+    private fun handleQuickAdd(foodItem: FoodItem) {
+        if (foodItem.id.isBlank()) {
+            Toast.makeText(requireContext(), R.string.failed_to_add_to_cart, Toast.LENGTH_SHORT).show()
+            return
         }
 
-        cartBadge?.number = count
-        cartBadge?.isVisible = count > 0
+        val currentQty = CartManager.getCartItems().firstOrNull { it.id == foodItem.id }?.quantity ?: 0
+        if (currentQty >= MAX_QUANTITY) {
+            Toast.makeText(requireContext(), R.string.max_quantity_reached, Toast.LENGTH_SHORT).show()
+            return
+        }
 
-        // Use Extension functions for smooth visibility
-        if (count > 0) binding.viewCartButton.slideUpAndShow()
-        else binding.viewCartButton.slideDownAndHide()
+        try {
+            requireContext().vibrateDevice(35)
+            CartManager.addToCart(requireContext(), foodItem.copy(quantity = 1))
+            updateCartUI()
+            Toast.makeText(
+                requireContext(),
+                getString(R.string.item_added_to_cart, foodItem.name, 1),
+                Toast.LENGTH_SHORT
+            ).show()
+        } catch (_: Exception) {
+            Toast.makeText(requireContext(), R.string.failed_to_add_to_cart, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun updateCartUI() {
+        val items = CartManager.getCartItems()
+        val totalQty = items.sumOf { it.quantity }
+        val totalAmount = items.sumOf { it.effectivePrice * it.quantity }
+
+        if (totalQty > 0) {
+            binding.viewCartButton.text = getString(R.string.view_cart_summary, totalQty, totalAmount)
+            binding.viewCartButton.slideUpAndShow()
+        } else {
+            binding.viewCartButton.slideDownAndHide()
+        }
     }
 
     private fun navigateToCart() {
@@ -319,14 +382,10 @@ class MenuFragment : Fragment() {
     }
 
     private fun showFoodDetailDialog(foodItem: FoodItem) {
-        FoodDetailDialogFragment(foodItem) { updateCartUI() }
+        FoodDetailDialogFragment.newInstance(foodItem)
             .apply { setStyle(DialogFragment.STYLE_NORMAL, R.style.CustomDialogTheme) }
             .show(parentFragmentManager, "FoodDetailDialogFragment")
     }
-
-    // ---------------------------
-    // Utilities
-    // ---------------------------
 
     private fun showLoading(isLoading: Boolean) {
         binding.loadingAnimation.isVisible = isLoading
@@ -339,10 +398,36 @@ class MenuFragment : Fragment() {
         }
     }
 
-    private fun showEmptyState(isEmpty: Boolean) {
-        binding.emptyStateView.isVisible = isEmpty
-        binding.recyclerView.isVisible = !isEmpty
-        if (!isEmpty) updateCartUI()
+    private fun showErrorState() {
+        showEmptyState(
+            title = getString(R.string.error_title),
+            message = getString(R.string.error_loading_products),
+            actionLabel = getString(R.string.retry)
+        ) {
+            showLoading(true)
+            foodViewModel.startListeningToFoodItems()
+            fetchBanners()
+        }
+    }
+
+    private fun showEmptyState(
+        title: String,
+        message: String,
+        actionLabel: String?,
+        action: (() -> Unit)?
+    ) {
+        binding.recyclerView.isVisible = false
+        binding.emptyStateView.isVisible = true
+        binding.emptyStateTitle.text = title
+        binding.emptyStateMessage.text = message
+
+        if (actionLabel != null && action != null) {
+            binding.emptyStateActionButton.text = actionLabel
+            binding.emptyStateActionButton.isVisible = true
+            binding.emptyStateActionButton.setOnClickListener { action() }
+        } else {
+            binding.emptyStateActionButton.isVisible = false
+        }
     }
 
     private fun isNetworkAvailable(): Boolean {

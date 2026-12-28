@@ -3,8 +3,11 @@
 package com.foodordering.krishnafoods.user.viewmodel
 
 import com.google.firebase.firestore.DocumentId
+import com.google.firebase.firestore.Exclude
+import com.google.firebase.firestore.IgnoreExtraProperties
 import com.google.firebase.firestore.PropertyName
 
+@IgnoreExtraProperties
 data class FoodItem(
     @DocumentId
     var id: String = "",
@@ -33,13 +36,29 @@ data class FoodItem(
     @set:PropertyName("category")
     var category: String = "",
 
-    // ✅ This is now an in-memory property, not stored in Firestore
-    var quantity: Int = 1, // Default to 1, useful for adding to cart
+    // In-memory cart quantity, not read/written as product catalog stock
+    var quantity: Int = 1,
 
-    // This property is also not stored in Firestore.
-    // If you want it stored, add @PropertyName("description")
+    @get:PropertyName("description")
+    @set:PropertyName("description")
     var description: String = ""
 ) {
     // A no-arg constructor is required by Firestore for deserialization.
     constructor() : this(id = "")
+
+    @get:Exclude
+    val hasValidOffer: Boolean
+        get() = offerPrice > 0 && offerPrice < originalPrice
+
+    @get:Exclude
+    val effectivePrice: Int
+        get() = if (hasValidOffer) offerPrice else originalPrice
+
+    @get:Exclude
+    val discountPercent: Int
+        get() = if (hasValidOffer && originalPrice > 0) {
+            ((originalPrice - offerPrice) * 100) / originalPrice
+        } else {
+            0
+        }
 }

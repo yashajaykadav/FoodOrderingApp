@@ -59,14 +59,4 @@ class FoodRepository {
         }
         return results
     }
-
-    fun getCategories(onResult: (List<String>) -> Unit) {
-        db.collection("foods").get()
-            .addOnSuccessListener { result ->
-                val categories = result.documents
-                    .mapNotNull { it.getString("category") }
-                    .distinct()
-                onResult(categories)
-            }
-    }
 }

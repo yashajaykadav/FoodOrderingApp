@@ -66,12 +66,22 @@ class BannerManager(
         autoScrollJob = null
     }
 
+    private var pageCallback: ViewPager2.OnPageChangeCallback? = null
+
     fun attachPageCallback() {
-        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+        pageCallback?.let { viewPager.unregisterOnPageChangeCallback(it) }
+        val callback = object : ViewPager2.OnPageChangeCallback() {
             override fun onPageScrollStateChanged(state: Int) {
                 if (state == ViewPager2.SCROLL_STATE_DRAGGING) stopAutoScroll()
                 else if (state == ViewPager2.SCROLL_STATE_IDLE) startAutoScroll()
             }
-        })
+        }
+        pageCallback = callback
+        viewPager.registerOnPageChangeCallback(callback)
+    }
+
+    fun detachPageCallback() {
+        pageCallback?.let { viewPager.unregisterOnPageChangeCallback(it) }
+        pageCallback = null
     }
 }
