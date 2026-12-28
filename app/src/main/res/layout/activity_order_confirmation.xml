@@ -1,37 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/colorBackground"
+    android:background="@color/surface_page"
     android:fitsSystemWindows="false">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+        android:background="@drawable/toolbar_gradient"
         android:fitsSystemWindows="false"
-        app:elevation="0dp">
+        app:elevation="2dp">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Kf.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:minHeight="?attr/actionBarSize"
-            android:background="@color/lightRed"
+            android:background="@android:color/transparent"
+            app:elevation="0dp"
             app:title="@string/order_confirmation"
-            app:titleTextColor="@android:color/white"
-            app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="@android:color/white" />
-
+            app:navigationIcon="@drawable/ic_arrow_back" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="96dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
@@ -40,29 +41,26 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <!-- Delivery Details -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/customerDetailsCard"
+                style="@style/Kf.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@android:color/white">
+                android:layout_marginBottom="14dp"
+                app:contentPadding="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:orientation="vertical">
 
                     <TextView
+                        style="@style/Kf.SectionLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/delivery_details"
-                        android:textColor="@color/text_primary"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="16dp" />
+                        android:layout_marginBottom="14dp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -75,25 +73,25 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/store"
-                            app:tint="@color/icon_color"
+                            app:tint="@color/brand_primary"
                             android:layout_marginEnd="12dp"
                             android:contentDescription="@string/shop_name_helper_text" />
 
                         <TextView
-                            android:layout_width="0dp"
+                            style="@style/Kf.Body"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:text="@string/shop"
                             android:textColor="@color/text_secondary"
-                            android:textSize="14sp" />
+                            android:layout_marginEnd="12dp" />
 
                         <TextView
                             android:id="@+id/tvShopName"
-                            android:layout_width="wrap_content"
+                            style="@style/Kf.Body"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
                             android:text="@string/loading_message"
-                            android:textColor="@color/text_primary"
-                            android:textSize="14sp"
                             android:textStyle="bold"
                             android:gravity="end"
                             android:maxLines="1"
@@ -111,25 +109,25 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/phone"
-                            app:tint="@color/icon_color"
+                            app:tint="@color/brand_primary"
                             android:layout_marginEnd="12dp"
                             android:contentDescription="@string/phone_helper_text" />
 
                         <TextView
-                            android:layout_width="0dp"
+                            style="@style/Kf.Body"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:text="@string/contact_information"
                             android:textColor="@color/text_secondary"
-                            android:textSize="14sp" />
+                            android:layout_marginEnd="12dp" />
 
                         <TextView
                             android:id="@+id/tvContact"
-                            android:layout_width="wrap_content"
+                            style="@style/Kf.Body"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
                             android:text="@string/loading_message"
-                            android:textColor="@color/text_primary"
-                            android:textSize="14sp"
                             android:gravity="end"
                             android:maxLines="1"
                             android:ellipsize="end" />
@@ -139,60 +137,58 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:gravity="top">
 
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
+                            android:layout_marginTop="2dp"
                             android:src="@drawable/location"
-                            app:tint="@color/icon_color"
+                            app:tint="@color/brand_primary"
                             android:layout_marginEnd="12dp"
                             android:contentDescription="@string/delivery_address" />
 
                         <TextView
-                            android:layout_width="0dp"
+                            style="@style/Kf.Body"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
                             android:text="@string/delivery_address"
                             android:textColor="@color/text_secondary"
-                            android:textSize="14sp" />
+                            android:layout_marginEnd="12dp" />
 
                         <TextView
                             android:id="@+id/tvAddress"
-                            android:layout_width="wrap_content"
+                            style="@style/Kf.Body"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
                             android:text="@string/loading_message"
-                            android:textColor="@color/text_primary"
-                            android:textSize="14sp"
                             android:gravity="end"
-                            android:maxLines="2"
+                            android:maxLines="3"
                             android:ellipsize="end" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Order Items -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Kf.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@android:color/white">
+                android:layout_marginBottom="14dp"
+                app:contentPadding="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
 
                     <TextView
+                        style="@style/Kf.SectionLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/order_items"
-                        android:textColor="@color/text_primary"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="16dp" />
+                        android:layout_marginBottom="12dp" />
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/recyclerViewOrder"
@@ -200,55 +196,51 @@
                         android:layout_height="wrap_content"
                         android:nestedScrollingEnabled="false"
                         tools:listitem="@layout/user_item_order_summary" />
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Bill Summary -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Kf.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@android:color/white">
+                app:contentPadding="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:orientation="vertical">
 
                     <TextView
+                        style="@style/Kf.SectionLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/bill_summary"
-                        android:textColor="@color/colorAccent"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="16dp" />
+                        android:textColor="@color/brand_primary"
+                        android:layout_marginBottom="14dp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:layout_marginBottom="12dp">
+                        android:layout_marginBottom="10dp">
 
                         <TextView
+                            style="@style/Kf.Body"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/subtotal"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="16sp" />
+                            android:textColor="@color/text_secondary" />
 
                         <TextView
                             android:id="@+id/subtotalValue"
+                            style="@style/Kf.Body"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="₹0.00"
-                            android:textColor="@color/text_primary"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            tools:text="₹500" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -256,70 +248,66 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:layout_marginBottom="12dp"
-                        android:visibility="gone">
+                        android:layout_marginBottom="10dp"
+                        android:visibility="gone"
+                        tools:visibility="visible">
 
                         <TextView
+                            style="@style/Kf.Body"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/you_save"
-                            android:textColor="@color/green"
-                            android:textSize="16sp" />
+                            android:textColor="@color/green" />
 
                         <TextView
                             android:id="@+id/savingsValue"
+                            style="@style/Kf.Body"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/subtotal"
                             android:textColor="@color/green"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            tools:text="-₹50" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="@color/black"
+                        android:background="@color/divider_subtle"
                         android:layout_marginVertical="12dp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
 
                         <TextView
+                            style="@style/Kf.Title"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/total"
-                            android:textColor="@color/text_primary"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
+                            android:text="@string/total" />
 
                         <TextView
                             android:id="@+id/totalAmountValue"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/currency_format"
-                            android:textColor="@color/lightRed"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
+                            android:textColor="@color/brand_primary"
+                            android:textSize="20sp"
+                            android:textStyle="bold"
+                            tools:text="₹450" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnConfirmOrder"
+                style="@style/Kf.Button.Primary"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:text="@string/confirm_order"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:layout_marginTop="8dp"
-                app:cornerRadius="12dp"
-style="@style/BottomNavItemStyle"
-                app:strokeWidth="0dp" />
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp"
+                android:text="@string/confirm_order" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

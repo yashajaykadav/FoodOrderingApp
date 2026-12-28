@@ -5,15 +5,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F5F5">
+    android:background="@color/surface_page">
 
     <androidx.constraintlayout.widget.Group
-    android:id="@+id/loadingGroup"
-    android:layout_width="0dp"
-    android:layout_height="0dp"
-    android:visibility="gone"
-    app:constraint_referenced_ids="lottieLoadingCart"
-    tools:visibility="visible" />
+        android:id="@+id/loadingGroup"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:constraint_referenced_ids="lottieLoadingCart"
+        tools:visibility="visible" />
 
     <androidx.constraintlayout.widget.Group
         android:id="@+id/emptyGroup"
@@ -33,8 +33,8 @@
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/lottieLoadingCart"
-        android:layout_width="200dp"
-        android:layout_height="200dp"
+        android:layout_width="160dp"
+        android:layout_height="160dp"
         app:lottie_autoPlay="true"
         app:lottie_loop="true"
         app:lottie_rawRes="@raw/loading_animation"
@@ -45,8 +45,9 @@
 
     <ImageView
         android:id="@+id/emptyIcon"
-        android:layout_width="100dp"
-        android:layout_height="100dp"
+        android:layout_width="112dp"
+        android:layout_height="112dp"
+        android:alpha="0.8"
         android:src="@drawable/ic_empty_orders"
         android:contentDescription="@string/empty_orders_description"
         app:layout_constraintEnd_toEndOf="parent"
@@ -58,39 +59,40 @@
 
     <TextView
         android:id="@+id/textEmptyCart"
+        style="@style/Kf.Title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginHorizontal="32dp"
         android:text="@string/cart_empty"
-        android:textColor="?attr/colorOnBackground" android:textSize="18sp"
         android:textAlignment="center"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/emptyIcon"
-        app:layout_constraintBottom_toTopOf="@id/btnStartShopping"/>
+        app:layout_constraintBottom_toTopOf="@id/btnStartShopping" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnStartShopping"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
+        style="@style/Kf.Button.Primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="20dp"
+        android:paddingHorizontal="28dp"
         android:text="@string/start_shopping"
         app:layout_constraintTop_toBottomOf="@id/textEmptyCart"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent" />
 
-
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewCart"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="120dp" app:layout_constraintBottom_toBottomOf="parent"
+        android:paddingTop="12dp"
+        android:paddingBottom="116dp"
+        android:overScrollMode="never"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -98,14 +100,14 @@
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/checkoutCard"
+        style="@style/Kf.Card"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="24dp" app:cardBackgroundColor="?attr/colorSurface" app:cardCornerRadius="20dp"
-        app:cardElevation="12dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="16dp"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="6dp"
         app:contentPadding="16dp"
-        app:strokeColor="?attr/colorOutline" app:strokeWidth="1dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
@@ -116,21 +118,27 @@
 
             <TextView
                 android:id="@+id/totalConfirmAmount"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
                 android:text="@string/total_0"
-                android:textColor="?attr/colorPrimary" android:textSize="20sp"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
                 android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/btnCheckout"
                 app:layout_constraintTop_toTopOf="parent" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCheckout"
+                style="@style/Kf.Button.Primary"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:paddingHorizontal="24dp"
                 android:text="@string/checkout"
-                android:textColor="?attr/colorOnPrimary" app:backgroundTint="?attr/colorPrimary" app:cornerRadius="8dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />

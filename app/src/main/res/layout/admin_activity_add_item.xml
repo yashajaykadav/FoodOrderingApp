@@ -3,32 +3,29 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main" android:layout_width="match_parent"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="@color/surface_page"
     tools:context="com.foodordering.krishnafoods.admin.activity.AddItemActivity">
 
-
-    <!-- Toolbar -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/AddFood"
+        style="@style/Kf.Toolbar"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:minHeight="?attr/actionBarSize"
-        android:background="@color/colorAccent"
+        android:layout_height="?attr/actionBarSize"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:navigationIcon="@drawable/ic_arrow_back"
-        app:title="@string/add_food"
-        app:titleTextColor="@color/white"/>
+        app:title="@string/add_food" />
 
-    <!-- Scrollable Content -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollView"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:fillViewport="true"
+        android:clipToPadding="false"
         app:layout_constraintTop_toBottomOf="@id/AddFood"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -38,168 +35,190 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/button_padding_horizontal">
+            android:padding="16dp">
 
             <!-- Image Selector -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/imageCardView"
+                style="@style/Kf.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/lightGray"
-                android:layout_marginBottom="24dp">
+                android:layout_marginBottom="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <ImageView
                         android:id="@+id/ivFoodImages"
-                        android:layout_width="150dp"
-                        android:layout_height="150dp"
+                        android:layout_width="156dp"
+                        android:layout_height="156dp"
                         android:src="@drawable/ic_add_image"
                         android:contentDescription="@string/food_image"
                         android:scaleType="centerCrop"
-                        android:padding="4dp"
-                        android:background="@drawable/default_img"/>
+                        android:padding="6dp"
+                        android:background="@drawable/default_img" />
 
                     <TextView
+                        style="@style/Kf.Caption"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="@string/tap_to_select"
-                        android:textAppearance="?attr/textAppearanceCaption"
-                        android:textColor="?android:attr/textColorSecondary"/>
+                        android:text="@string/tap_to_select" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Food Name -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/layoutFoodName"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            <!-- Product Details Form Card -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Kf.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:hint="@string/food_name"
-                app:hintEnabled="true">
+                android:layout_marginBottom="20dp"
+                app:contentPadding="16dp">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etFoodName"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textCapWords"/>
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:orientation="vertical">
 
-            <!-- Price Section -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:baselineAligned="false"
-                android:layout_marginBottom="16dp">
+                    <TextView
+                        style="@style/Kf.SectionLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Product Details"
+                        android:layout_marginBottom="12dp" />
 
-                <!-- Original Price -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/layoutFoodPrice"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="8dp"
-                    android:hint="@string/original_price_text"
-                    app:prefixText="₹"
-                    app:hintEnabled="true">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etFoodPrice"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutFoodName"
+                        style="@style/Kf.TextInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="numberDecimal"/>
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:layout_marginBottom="14dp"
+                        android:hint="@string/food_name"
+                        app:hintEnabled="true">
 
-                <!-- Offered Price -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/layoutOfferedPrice"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    android:hint="@string/offered_price_txt"
-                    app:prefixText="₹"
-                    app:hintEnabled="true">
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etFoodName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textCapWords" />
+                    </com.google.android.material.textfield.TextInputLayout>
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etOfferedPrice"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="numberDecimal"/>
-                </com.google.android.material.textfield.TextInputLayout>
-            </LinearLayout>
+                        android:orientation="horizontal"
+                        android:baselineAligned="false"
+                        android:layout_marginBottom="14dp">
 
-            <!-- Category Dropdown -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/layoutCategory"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:hint="@string/select_category">
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/layoutFoodPrice"
+                            style="@style/Kf.TextInput"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="6dp"
+                            android:hint="@string/original_price_text"
+                            app:prefixText="₹"
+                            app:hintEnabled="true">
 
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/spinnerCategory"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="none"/>
-            </com.google.android.material.textfield.TextInputLayout>
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etFoodPrice"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="numberDecimal" />
+                        </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Weight Dropdown -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/layoutWeight"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
-                android:hint="@string/select_weight">
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/layoutOfferedPrice"
+                            style="@style/Kf.TextInput"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="6dp"
+                            android:hint="@string/offered_price_txt"
+                            app:prefixText="₹"
+                            app:hintEnabled="true">
 
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/spinnerWeight"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="none"/>
-            </com.google.android.material.textfield.TextInputLayout>
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etOfferedPrice"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="numberDecimal" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
 
-            <!-- Loading Animation -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutCategory"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="14dp"
+                        android:hint="@string/select_category"
+                        app:boxStrokeColor="@color/brand_primary"
+                        app:hintTextColor="@color/brand_primary"
+                        app:boxCornerRadiusTopStart="@dimen/radius_md"
+                        app:boxCornerRadiusTopEnd="@dimen/radius_md"
+                        app:boxCornerRadiusBottomStart="@dimen/radius_md"
+                        app:boxCornerRadiusBottomEnd="@dimen/radius_md">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/spinnerCategory"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutWeight"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/select_weight"
+                        app:boxStrokeColor="@color/brand_primary"
+                        app:hintTextColor="@color/brand_primary"
+                        app:boxCornerRadiusTopStart="@dimen/radius_md"
+                        app:boxCornerRadiusTopEnd="@dimen/radius_md"
+                        app:boxCornerRadiusBottomStart="@dimen/radius_md"
+                        app:boxCornerRadiusBottomEnd="@dimen/radius_md">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/spinnerWeight"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/lottieProgressBar"
-                android:layout_width="100dp"
-                android:layout_height="100dp"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
                 android:layout_gravity="center"
                 android:visibility="gone"
                 android:contentDescription="@string/loading_message"
                 app:lottie_rawRes="@raw/loading_animation"
                 app:lottie_loop="true"
-                app:lottie_autoPlay="false"/>
+                app:lottie_autoPlay="false" />
 
-            <!-- Add Food Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAddFood"
-                style="@style/Widget.MaterialComponents.Button"
+                style="@style/Kf.Button.Primary"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:backgroundTint="@color/green"
-                android:padding="16dp"
+                android:layout_height="54dp"
+                android:layout_marginBottom="16dp"
                 android:text="@string/add_item"
-                android:textColor="@color/white"
-                android:textStyle="bold"
-                app:cornerRadius="12dp"
+                app:backgroundTint="@color/colorSuccess"
                 app:icon="@drawable/add"
-                app:iconGravity="textStart"/>
+                app:iconTint="@color/white"
+                app:iconGravity="textStart" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

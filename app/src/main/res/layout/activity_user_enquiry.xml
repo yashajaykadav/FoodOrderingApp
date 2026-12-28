@@ -5,58 +5,58 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F6F8"
+    android:background="@color/surface_page"
     tools:context=".user.activity.UserEnquiryActivity">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/btnToolbar"
+        style="@style/Kf.Toolbar"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@color/lightRed"
+        android:layout_height="?attr/actionBarSize"
         app:title="Send Your Enquiry"
-        app:titleTextColor="@color/white"
         app:navigationIcon="@drawable/ic_arrow_back"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:elevation="4dp"/>
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewEnquiries"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:clipToPadding="false"
-        android:paddingVertical="8dp"
+        android:paddingVertical="12dp"
+        android:paddingHorizontal="8dp"
         android:scrollbars="vertical"
+        android:overScrollMode="never"
         app:layout_constraintTop_toBottomOf="@id/btnToolbar"
-        app:layout_constraintBottom_toTopOf="@id/inputLayout"
-        android:overScrollMode="never"/>
+        app:layout_constraintBottom_toTopOf="@id/inputLayout" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/inputLayout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@color/white"
-        android:elevation="8dp"
-        android:paddingHorizontal="8dp"
-        android:paddingVertical="8dp"
+        android:background="@color/surface_card"
+        android:elevation="6dp"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/messageTextInputLayout"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            style="@style/Kf.TextInput"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="10dp"
             android:hint="@string/type_a_message"
+            app:boxBackgroundColor="@color/surface_tinted"
             app:boxCornerRadiusBottomEnd="24dp"
             app:boxCornerRadiusBottomStart="24dp"
             app:boxCornerRadiusTopEnd="24dp"
             app:boxCornerRadiusTopStart="24dp"
             app:boxStrokeWidth="0dp"
-            app:boxStrokeWidthFocused="0dp"
+            app:boxStrokeWidthFocused="1dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/btnSendMessage"
             app:layout_constraintStart_toStartOf="parent"
@@ -72,7 +72,6 @@
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="12dp"
                 android:scrollbars="vertical" />
-
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -80,7 +79,7 @@
             style="?attr/materialIconButtonFilledStyle"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:backgroundTint="@color/lightRed"
+            android:backgroundTint="@color/brand_primary"
             app:icon="@drawable/ic_send"
             app:iconTint="@color/white"
             app:layout_constraintBottom_toBottomOf="@id/messageTextInputLayout"
@@ -88,8 +87,8 @@
 
         <ProgressBar
             android:id="@+id/progressBar"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:elevation="10dp"
             android:indeterminateTint="@color/white"
             android:visibility="gone"
@@ -98,7 +97,6 @@
             app:layout_constraintStart_toStartOf="@id/btnSendMessage"
             app:layout_constraintTop_toTopOf="@id/btnSendMessage"
             tools:visibility="visible" />
-
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

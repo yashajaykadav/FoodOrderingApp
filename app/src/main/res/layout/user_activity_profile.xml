@@ -5,129 +5,24 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F5F5"
+    android:background="@color/surface_page"
     android:fitsSystemWindows="true">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/topAppBar"
+        style="@style/Kf.Toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="?attr/actionBarSize"
-        android:background="@color/colorError"
-        android:elevation="4dp"
+        android:layout_height="?attr/actionBarSize"
         app:title="@string/profile"
-        app:titleTextColor="@android:color/white"
         app:navigationIcon="@drawable/ic_back"
-        app:navigationIconTint="@android:color/white"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="16dp"
-        app:cardCornerRadius="24dp"
-        app:cardElevation="6dp"
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
         app:layout_constraintTop_toBottomOf="@id/topAppBar"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/gradient_background"
-            android:padding="24dp">
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/profileImageContainer"
-                android:layout_width="110dp"
-                android:layout_height="110dp"
-                app:cardCornerRadius="55dp"
-                app:strokeWidth="3dp"
-                app:strokeColor="@android:color/white"
-                app:cardElevation="8dp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent">
-
-                <ImageView
-                    android:id="@+id/profileImage"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/ic_profile_placeholder"
-                    tools:srcCompat="@tools:sample/avatars"
-                    android:contentDescription="@string/item_image"/>
-            </com.google.android.material.card.MaterialCardView>
-
-            <TextView
-                android:id="@+id/userName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                tools:text="Yash Kadav"
-                android:textSize="20sp"
-                android:textColor="@android:color/white"
-                android:textStyle="bold"
-                app:layout_constraintTop_toBottomOf="@id/profileImageContainer"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"/>
-
-            <TextView
-                android:id="@+id/userEmail"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                tools:text="yashkadav52@gmail.com"
-                android:textSize="14sp"
-                android:textColor="#EEF0F2"
-                app:layout_constraintTop_toBottomOf="@id/userName"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"/>
-
-            <TextView
-                android:id="@+id/shopName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/rounded_bg_white_transparent"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="6dp"
-                tools:text="Krishna Foods"
-                android:textSize="12sp"
-                android:textColor="@android:color/white"
-                android:textStyle="bold"
-                app:layout_constraintTop_toBottomOf="@id/userEmail"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"/>
-
-            <com.google.android.material.button.MaterialButton
-            android:id="@+id/editProfileButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            app:icon="@drawable/ic_edit"
-            app:iconTint="@color/white"
-            app:iconGravity="textTop"
-            app:iconSize="30dp"
-
-            android:backgroundTint="@android:color/transparent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/contactCard"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="24dp"
-        app:cardElevation="2dp"
-        app:cardCornerRadius="16dp"
-        app:cardBackgroundColor="@android:color/white"
-        app:layout_constraintTop_toBottomOf="@id/cardView"
+        app:layout_constraintBottom_toTopOf="@id/logoutButton"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -135,58 +30,167 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="16dp">
 
-            <TextView
-                android:id="@+id/userContact"
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardView"
+                style="@style/Kf.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:drawablePadding="20dp"
-                android:text="@string/hint_phone"
-                android:textSize="16sp"
-                android:textColor="@android:color/black"
-                android:gravity="center_vertical"
-                app:drawableStartCompat="@drawable/phone"
-                app:drawableTint="@color/lightRed"/>
+                app:cardCornerRadius="20dp"
+                app:cardElevation="3dp">
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginVertical="16dp"
-                android:background="#EEEEEE"/>
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/toolbar_gradient"
+                    android:padding="24dp">
 
-            <TextView
-                android:id="@+id/userAddress"
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/editProfileButton"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:contentDescription="@string/edit_profile"
+                        app:icon="@drawable/ic_edit"
+                        app:iconTint="@color/white"
+                        app:iconSize="22dp"
+                        app:backgroundTint="#33FFFFFF"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/profileImageContainer"
+                        android:layout_width="104dp"
+                        android:layout_height="104dp"
+                        app:cardCornerRadius="52dp"
+                        app:strokeWidth="3dp"
+                        app:strokeColor="@color/white"
+                        app:cardElevation="4dp"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent">
+
+                        <ImageView
+                            android:id="@+id/profileImage"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_profile_placeholder"
+                            tools:srcCompat="@tools:sample/avatars"
+                            android:contentDescription="@string/item_image" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        android:id="@+id/userName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        tools:text="Yash Kadav"
+                        android:textSize="20sp"
+                        android:textColor="@color/white"
+                        android:textStyle="bold"
+                        app:layout_constraintTop_toBottomOf="@id/profileImageContainer"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent" />
+
+                    <TextView
+                        android:id="@+id/userEmail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        tools:text="yashkadav52@gmail.com"
+                        android:textSize="13sp"
+                        android:textColor="#FDECEA"
+                        app:layout_constraintTop_toBottomOf="@id/userName"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent" />
+
+                    <TextView
+                        android:id="@+id/shopName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/rounded_bg_white_transparent"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="6dp"
+                        tools:text="Krishna Foods"
+                        android:textSize="12sp"
+                        android:textColor="@color/white"
+                        android:textStyle="bold"
+                        app:layout_constraintTop_toBottomOf="@id/userEmail"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/contactCard"
+                style="@style/Kf.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:drawablePadding="20dp"
-                android:text="@string/address_loading"
-                android:textSize="16sp"
-                android:textColor="@android:color/black"
-                android:gravity="center_vertical"
-                app:drawableStartCompat="@drawable/location"
-                app:drawableTint="@color/lightRed"/>
+                android:layout_marginTop="16dp"
+                app:contentPadding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Kf.SectionLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/contact_information"
+                        android:layout_marginBottom="14dp" />
+
+                    <TextView
+                        android:id="@+id/userContact"
+                        style="@style/Kf.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="16dp"
+                        android:text="@string/hint_phone"
+                        android:textSize="15sp"
+                        android:gravity="center_vertical"
+                        app:drawableStartCompat="@drawable/phone"
+                        app:drawableTint="@color/brand_primary" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="16dp"
+                        android:background="@color/divider_subtle" />
+
+                    <TextView
+                        android:id="@+id/userAddress"
+                        style="@style/Kf.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="16dp"
+                        android:text="@string/address_loading"
+                        android:textSize="15sp"
+                        android:gravity="center_vertical"
+                        app:drawableStartCompat="@drawable/location"
+                        app:drawableTint="@color/brand_primary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </androidx.core.widget.NestedScrollView>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/logoutButton"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-        android:layout_width="150dp"
-        android:layout_height="70dp"
-        android:layout_marginHorizontal="32dp"
-        android:layout_marginBottom="32dp"
+        style="@style/Kf.Button.Outlined"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="24dp"
         android:text="@string/logout"
-        android:textColor="@color/lightRed"
-        android:textSize="16sp"
-        app:cornerRadius="12dp"
         app:icon="@drawable/logout"
         app:iconGravity="textStart"
-        app:iconTint="@color/lightRed"
+        app:iconTint="@color/brand_primary"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:strokeColor="@color/lightRed"
-        app:strokeWidth="1dp" />
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
