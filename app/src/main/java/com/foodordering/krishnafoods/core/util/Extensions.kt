@@ -9,8 +9,8 @@ import androidx.activity.enableEdgeToEdge // Requires androidx.activity:activity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
-import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.Query
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
 // Module: UI Helper to handle Edge-to-Edge logic (Android 15 ready)
@@ -34,18 +34,12 @@ fun ComponentActivity.applyEdgeToEdge(rootView: View, toolbar: View? = null) {
     }
 }
 
-// Module: Firestore Helper to get counts easily
+// Module: Firestore Helper to get counts easily (CollectionReference extends Query)
 suspend fun Query.getCountOrDash(): String {
     return try {
         this.get().await().size().toString()
-    } catch (_: Exception) {
-        "-"
-    }
-}
-
-suspend fun CollectionReference.getCountOrDash(): String {
-    return try {
-        this.get().await().size().toString()
+    } catch (e: CancellationException) {
+        throw e
     } catch (_: Exception) {
         "-"
     }

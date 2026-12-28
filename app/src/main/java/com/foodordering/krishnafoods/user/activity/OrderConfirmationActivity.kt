@@ -60,7 +60,7 @@ class OrderConfirmationActivity : AppCompatActivity() {
         setupWindowInsets()
         setupClicks()
 
-        NetworkHelper.requireInternet(this) { fetchCustomerDataAndCart() }
+        NetworkUtil.requireInternet(this) { fetchCustomerDataAndCart() }
     }
 
     private fun setupWindowInsets() {
@@ -207,10 +207,10 @@ class OrderConfirmationActivity : AppCompatActivity() {
     }
 
     private fun placeOrder() {
-        if (!NetworkUtil.isInternetAvailable(this)) {
-            NetworkUtil.showInternetDialog(this) { placeOrder() }
-            return
-        }
+        NetworkUtil.requireInternet(this) { placeOrderConfirmed() }
+    }
+
+    private fun placeOrderConfirmed() {
 
         AnimHelper.click(this, binding.btnConfirmOrder)
         binding.btnConfirmOrder.isEnabled = false

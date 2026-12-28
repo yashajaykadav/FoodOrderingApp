@@ -61,11 +61,7 @@ class ProfileSetupActivity : AppCompatActivity() {
         }
 
         binding.btnSave.setOnClickListener {
-            if (NetworkUtil.isInternetAvailable(this)) {
-                validateAndSave()
-            } else {
-                NetworkUtil.showInternetDialog(this) { validateAndSave() }
-            }
+            NetworkUtil.requireInternet(this) { validateAndSave() }
         }
     }
 

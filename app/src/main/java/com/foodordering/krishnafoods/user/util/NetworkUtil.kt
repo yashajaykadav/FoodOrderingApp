@@ -3,7 +3,6 @@ package com.foodordering.krishnafoods.user.util
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.provider.Settings
@@ -15,6 +14,14 @@ import com.google.android.material.button.MaterialButton
 import androidx.core.graphics.drawable.toDrawable
 
 object NetworkUtil {
+
+    fun requireInternet(context: Context, onProceed: () -> Unit) {
+        if (isInternetAvailable(context)) {
+            onProceed()
+        } else {
+            showInternetDialog(context, onProceed)
+        }
+    }
 
     fun isInternetAvailable(context: Context): Boolean {
         val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
