@@ -1,23 +1,37 @@
 <resources>
+    <!-- Base application theme (covers API 24-28 fallback; API 29+ adds forceDarkAllowed=false in values-v29/styles.xml) -->
+    <style name="Theme.FoodOrderingApp" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorPrimaryVariant">@color/brand_primary_dark</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSecondary">@color/brand_primary</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorError">@color/colorError</item>
+        <item name="android:windowBackground">@color/surface_page</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="chipStyle">@style/Widget.MyApp.Chip.Filter</item>
+    </style>
+
     <style name="Theme.KrishnaFoods" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/google_blue</item>
+        <item name="colorPrimary">@color/brand_primary</item>
         <item name="colorOnPrimary">@android:color/white</item>
         <item name="colorSecondary">@color/colorAccent</item>
         <item name="colorOnSecondary">@android:color/white</item>
         <item name="colorError">@color/colorError</item>
-        <item name="colorSurface">@android:color/white</item>
+        <item name="colorSurface">@color/surface_card</item>
         <item name="colorOnSurface">@color/text_primary</item>
-
+        <!-- Ignored on API 35+ where edge-to-edge is enforced -->
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
     <style name="Theme.KrishnaFoods.user" parent="Theme.KrishnaFoods">
-        <item name="android:statusBarColor">@color/lightRed</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <!-- Used on API < 35; API 35+ enforces edge-to-edge system bars -->
+        <item name="android:statusBarColor">@color/brand_primary</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <style name="Theme.KrishnaFoods.admin" parent="Theme.KrishnaFoods">
-        <item name="android:statusBarColor">@color/colorAccent</item>
+        <item name="android:statusBarColor">@color/brand_primary</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
@@ -26,10 +40,10 @@
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
-
     <style name="Widget.MyApp.Chip.Filter" parent="Widget.MaterialComponents.Chip.Filter">
-        <item name="android:textColor">@color/chip_text_selected</item>
-        <item name="android:minHeight">36dp</item>
+        <item name="android:textColor">@color/kf_chip_text</item>
+        <item name="chipBackgroundColor">@color/kf_chip_bg</item>
+        <item name="android:minHeight">@dimen/touch_target_min</item>
         <item name="android:textSize">14sp</item>
         <item name="android:ellipsize">end</item>
         <item name="android:maxLines">1</item>
@@ -38,8 +52,6 @@
 
     <style name="ShapeAppearance.MyApp.SmallComponent" parent="ShapeAppearance.MaterialComponents.SmallComponent">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">8dp</item>
+        <item name="cornerSize">@dimen/radius_sm</item>
     </style>
-
-
 </resources>

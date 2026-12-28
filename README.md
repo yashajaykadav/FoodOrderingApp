@@ -1,109 +1,120 @@
 # Krishna Foods - Namkeen Ordering App
 
-Krishna Foods is a native Android application built for a Namkeen manufacturer in Vita. This B2B (business-to-business) app lets retailers and shop owners place bulk orders directly with the manufacturer, simplifying wholesale ordering and inventory management.
-
-## Table of Contents
-
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Prerequisites](#prerequisites)
-- [Firebase Setup (Required)](#firebase-setup-required)
-- [Build & Run](#build--run)
-- [Usage](#usage)
-- [Admin Setup](#admin-setup)
-- [Contributing](#contributing)
-- [License & Contact](#license--contact)
+Krishna Foods is a native Android B2B wholesale ordering application built for a Namkeen manufacturer in Vita. Retailers and shop owners can browse the categorized catalog and place bulk Pay on Delivery orders directly with the manufacturer.
 
 ## Features
 
-### Retailer (User) side
-- Bulk ordering: Browse categorized Namkeen catalog for wholesale.
-- Pay on Delivery: Simple cash/Pay on Delivery flow (no payment gateway integration).
-- Order status updates: Pending, Accepted, Delivered, Rejected.
-- Profile management: Update shop details and contact info.
-- Enquiries & feedback: Contact manufacturer from the app.
+### Retailer (User)
+- **Google Sign-In & Profile Setup:** Authenticate with Google and complete shop name, phone, and delivery address.
+- **Bulk Ordering & Cart:** Browse categorized Namkeen catalog with promotional banners, aligned product grid, and persistent local cart.
+- **Pay on Delivery Checkout:** Live price/savings summary and order confirmation flow.
+- **Order Tracking:** Real-time status updates (`Pending`, `Accepted`, `Delivered`, `Rejected`, `Cancelled`) with order cancellation for pending orders.
+- **Enquiries & Feedback:** Send enquiries directly to the manufacturer and submit ratings/reviews.
 
-### Manufacturer (Admin) side
-- Order management: View, accept/reject, and mark orders as delivered.
-- Inventory management: Add, update, or remove items and manage prices.
-- Promotional banner: Update advertisement banner shown on the user home screen.
-- User & enquiry management: View retailer details and respond to enquiries.
-- Push notifications: Notify retailers using Firebase Cloud Messaging (FCM).
+### Manufacturer (Admin)
+- **Dashboard:** Live summary counts (Pending, Delivered, Products) and quick-access grid.
+- **Order Management:** Search and filter orders by status, accept/reject (with reason), mark delivered, and trigger push notifications.
+- **Inventory & Ads:** Add/edit/remove food items (images uploaded to Cloudinary) and manage home screen promotional banners.
+- **Users, Enquiries & Feedback:** Manage user roles (`admin` / `user`), reply to retailer enquiries, and review customer feedback.
 
 ## Tech Stack
 
-- Language: Kotlin
-- UI: Android XML layouts
-- Backend: Firebase (Cloud Firestore, Authentication, Storage)
-- Push Notifications: Firebase Cloud Messaging (FCM)
-- Architecture: MVVM
+- **Language & UI:** Kotlin, Android XML, ViewBinding, Material 3 (`Kf.*` design system)
+- **Architecture:** MVVM + Repositories + Coroutines / `StateFlow` (`repeatOnLifecycle`)
+- **Backend:** Firebase (Authentication with Google Sign-In, Cloud Firestore, Cloud Messaging)
+- **Media:** Cloudinary (unsigned upload preset)
+- **Notifications:** Separate Node.js/Express service (`Notification_Backend`) calling FCM via Firebase Admin SDK, authenticated with the admin's Firebase ID token
 
 ## Project Structure
 
-```
+```text
 com.foodordering.krishnafoods
-├── admin             # Manufacturer/Admin specific code
-│   ├── activity      # ManageItems, OrdersActivity, etc.
-│   ├── adapter       # Admin-specific list adapters
-│   └── message       # Firebase Messaging Service
-├── user              # Retailer specific code
-│   ├── activity      # MainActivity, Cart, OrderConfirmation
-│   ├── fragment      # Menu, Cart, Orders fragments
-│   └── adapter       # User-specific list adapters
-└── core              # Shared utilities and repositories
+├── admin
+│   ├── activity      # AdminMain, Orders, DeliveredOrders, ManageItems, AddItem, ManageAdvertisement, AdminEnquiry, AdminSettings
+│   ├── adapter       # Admin RecyclerView adapters
+│   ├── fragments     # AdminDashboardFragment, OrderDetailsFragment, FeedbackFragment
+│   ├── message       # MyFirebaseMessagingService, NotificationService (Bearer ID token)
+│   ├── model         # Admin data models (Order, FoodItem, User, Advertisement, Feedback)
+│   ├── repository    # Firestore & Cloudinary repositories
+│   ├── ui            # Bottom sheet helpers
+│   ├── util          # CloudinaryHelper, UiHelpers (status colors & date formatter), Extension, UserCache
+│   └── viewmodel     # Admin ViewModels
+├── user
+│   ├── activity      # Login, ProfileSetup, Main, OrderConfirmation, OrderSuccess, Profile, EditProfile, UserEnquiry, Feedback, About
+│   ├── adapter       # User RecyclerView adapters
+│   ├── fragment      # MenuFragment, CartFragment, OrdersFragment, FoodDetailDialogFragment
+│   ├── manager       # CartManager, BannerManager
+│   ├── repository    # User/Food/Order repositories
+│   └── util          # NetworkUtil, ExtensionUtils, ViewExtensions, NavigationUtils, LoadingDialog
+└── core
+    ├── model         # Shared Enquiry model
+    ├── repository    # Shared EnquiryRepository (users/{userId}/enquiries subcollection)
+    ├── util          # Edge-to-edge & Firestore query extensions, EndlessScrollListener
+    └── viewmodel     # EnquiryCoreViewModel
 ```
 
-## Prerequisites
+## Design System (`Kf.*`)
 
-- Android Studio (latest stable) with Android SDK
-- Kotlin support
-- A Firebase project with Firestore, Authentication and Storage enabled
+UI tokens and reusable Material 3 styles live in `app/src/main/res/values/`:
+- **`colors.xml`:** Brand/surface tokens (`brand_primary`, `surface_page`, `surface_card`, `price_accent`) and semantic WCAG-friendly status tokens (`status_pending_*`, `status_accepted_*`, `status_delivered_*`, `status_rejected_*`).
+- **`dimens.xml`:** Spacing (`space_2xs`–`space_2xl`), radii (`radius_sm`–`radius_xl`), `touch_target_min` (`48dp`), and `btn_height_primary` (`52dp`).
+- **`styles.xml`:** Reusable `Kf.Card`, `Kf.Card.Flat`, `Kf.Toolbar`, `Kf.Button.Primary`, `Kf.Button.Outlined`, `Kf.Button.Text`, `Kf.TextInput`, `Kf.SectionLabel`, `Kf.Title`, `Kf.Body`, and `Kf.Caption`.
+- **`res/color/kf_chip_bg.xml` & `kf_chip_text.xml`:** Filter chip state lists.
 
-## Firebase Setup (Required)
+## Prerequisites & Setup
 
-1. Create a project in the Firebase Console: https://console.firebase.google.com/
-2. Enable Authentication (Email/Password), Cloud Firestore, and Storage.
-3. Register your Android app in the Firebase project and download `google-services.json`.
-4. Place `google-services.json` in the `app/` directory of the project.
-5. If you use FCM, include the required setup for Firebase Cloud Messaging.
+### 1. Firebase & `google-services.json`
+1. Create or open your project in the [Firebase Console](https://console.firebase.google.com/).
+2. Enable **Authentication → Google Sign-In**, **Cloud Firestore**, and **Cloud Messaging (FCM)**.
+3. Register Android app package `com.foodordering.krishnafoods` (with your SHA-1/SHA-256 fingerprints) and download `google-services.json`.
+4. Place it at **`app/google-services.json`** (this file is gitignored and must not be committed).
 
-Important: The app expects certain collections/documents in Firestore (orders, products, users, etc.). Seed data or specific flags (for example an Admin user flag) may be required for initial testing — see the Admin Setup section.
+### 2. Required `gradle.properties` Keys
+Ensure these properties are defined in `gradle.properties` (or local `~/.gradle/gradle.properties`):
+
+```properties
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_UPLOAD_PRESET=your_unsigned_preset
+FIREBASE_PROJECT_ID=your_firebase_project_id
+DEFAULT_WEB_CLIENT_ID=your_google_web_client_id.apps.googleusercontent.com
+```
+
+### 3. Firestore Collections & Composite Indexes
+Main collections used by the app:
+- `users` (with subcollection `users/{userId}/enquiries`)
+- `foods`
+- `orders`
+- `categories`
+- `options` (`liquidCategories`, `solidWeightOptions`, `liquidVolumeOptions`)
+- `advertisements`
+- `feedback`
+
+Recommended composite indexes:
+- **`orders`:** `status` ASC + `orderDate` DESC (used by paginated Delivered Orders)
+- **`advertisements`:** `isActive` ASC + `timestamp` ASC (used by home banner query)
+- **`enquiries` (collection group):** `timestamp` ASC (used by admin enquiries inbox)
+
+### 4. Notification Backend
+Order status push notifications call `NotificationService.kt` → `Notification_Backend`:
+- Sends the signed-in admin's Firebase ID token in `Authorization: Bearer <idToken>`.
+- The backend verifies the token and `users/{uid}.role == "admin"`, then looks up `orders/{orderId}` → `users/{userId}.fcmToken` server-side.
+- Set `FIREBASE_SERVICE_ACCOUNT_JSON` on your Render service before deploying (never commit `service_account.json`).
+
+### 5. Admin Setup
+Grant admin access by setting the string field `role` to `"admin"` on the user's Firestore document (`users/{uid}`). New sign-ups default to `role: "user"`.
 
 ## Build & Run
-
-1. Clone the repository:
 
 ```bash
 git clone https://github.com/yashajaykadav/FoodOrderingApp.git
 cd FoodOrderingApp
+# Place app/google-services.json in app/
+./gradlew compileDebugKotlin testDebugUnitTest
 ```
 
-2. Open the project in Android Studio and let Gradle sync.
-3. Ensure `google-services.json` is present in the `app/` folder.
-4. Build and run the app on an emulator or physical device.
+Or open the repository in Android Studio, let Gradle sync, and run on an emulator/device (`minSdk = 24`, `targetSdk = 36`, `compileSdk = 36`).
 
-Entry point: `LoginActivity` (the app currently opens to the login screen). Some admin functionality relies on a database flag to identify Admin users.
+## Contributing & Contact
 
-## Usage
-
-- Retailers: Sign up or log in, browse the catalog, add items to the cart, and place bulk orders with Pay on Delivery as the default payment option.
-- Admin: Use the Admin activities to manage products, view incoming orders, update order statuses, and update the promotional banner.
-
-## Admin Setup
-
-If an Admin login screen is not provided, mark the appropriate user document in Firestore with an `isAdmin` (or similarly named) boolean flag to grant admin privileges. Inspect the code (`admin` and `core` packages) to find the exact field name expected by the app.
-
-## Contributing
-
-Contributions, bug reports, and feature requests are welcome. Please open an issue describing the change you'd like to make. If you submit code changes, please include a clear description and test steps.
-
-## License & Contact
-
-This project was developed for a Namkeen Manufacturer in Vita.
-
-For technical support or to contribute, please open an issue on the repository: https://github.com/yashajaykadav/FoodOrderingApp/issues
-
----
-
-(README updated to improve clarity, structure, and instructions.)
+Developed for a Namkeen manufacturer in Vita. Open an issue or pull request at https://github.com/yashajaykadav/FoodOrderingApp/issues.
