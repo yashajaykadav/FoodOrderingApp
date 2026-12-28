@@ -18,30 +18,30 @@ class AdminMainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        binding = ActivityAdminMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
 
-        verifyAdminAccess()
-
+        // Gate admin UI and dashboard Firestore reads until role == "admin" is confirmed
+        verifyAdminAccessAndInflate()
     }
 
-    private fun verifyAdminAccess() {
+    private fun verifyAdminAccessAndInflate() {
         val uid = firebaseAuth.currentUser?.uid ?: run {
             finish()
             return
         }
 
         firestore.collection("users").document(uid).get()
-            .addOnSuccessListener {
-                if (it.getString("role") != "admin") {
+            .addOnSuccessListener { doc ->
+                if (isDestroyed || isFinishing) return@addOnSuccessListener
+                if (doc.getString("role") == "admin") {
+                    binding = ActivityAdminMainBinding.inflate(layoutInflater)
+                    setContentView(binding.root)
+                } else {
                     finish()
                 }
             }
             .addOnFailureListener {
-                finish()
+                if (!isDestroyed && !isFinishing) finish()
             }
     }
 }

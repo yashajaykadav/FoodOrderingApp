@@ -1,9 +1,9 @@
 package com.foodordering.krishnafoods.admin.adapter
 
 import android.util.Log
-
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.navigation.findNavController
 import androidx.recyclerview.widget.RecyclerView
 import com.foodordering.krishnafoods.admin.model.AdminOption
@@ -31,13 +31,12 @@ class AdminOptionAdapter(
             ivOptionIcon.setImageResource(option.iconResId)
             ivOptionIcon.contentDescription = option.title
 
-            // NEW: Navigation Logic
             root.setOnClickListener { view ->
                 try {
-                    // Navigate using the ID defined in admin_nav_graph.xml
                     view.findNavController().navigate(option.destinationId)
                 } catch (e: Exception) {
                     Log.e("AdminOptionAdapter", "Navigation failed for destination ${option.destinationId}", e)
+                    Toast.makeText(view.context, "Unable to open ${option.title}", Toast.LENGTH_SHORT).show()
                 }
             }
         }

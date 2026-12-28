@@ -24,6 +24,10 @@ import kotlinx.coroutines.launch
 
 class OrdersActivity : AppCompatActivity() {
 
+    companion object {
+        const val EXTRA_INITIAL_FILTER = "INITIAL_FILTER"
+    }
+
     // ViewBinding
     private lateinit var binding: AdminActivityOrdersBinding
     private val viewModel: AllOrdersViewModel by viewModels()
@@ -38,8 +42,14 @@ class OrdersActivity : AppCompatActivity() {
         setupRecyclerView()
         setupSearchAndFilter()
 
-        // Initial Load (checking chipAll triggers OnCheckedChangeListener -> setStatusFilter(null))
-        binding.chipGroupFilter.check(R.id.chipAll)
+        // Initial Load (checking chip triggers OnCheckedChangeListener -> setStatusFilter)
+        val initialChipId = when (intent.getStringExtra(EXTRA_INITIAL_FILTER)) {
+            "Pending" -> R.id.chipPending
+            "Accepted" -> R.id.chipAccepted
+            "Rejected" -> R.id.chipRejected
+            else -> R.id.chipAll
+        }
+        binding.chipGroupFilter.check(initialChipId)
 
         observeViewModel()
     }
