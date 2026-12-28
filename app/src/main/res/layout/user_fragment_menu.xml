@@ -19,22 +19,22 @@
             android:id="@+id/collapsingToolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:layout_scrollFlags="scroll|exitUntilCollapsed"
             app:contentScrim="@android:color/transparent"
-            app:expandedTitleMarginStart="0dp"
             app:expandedTitleMarginEnd="0dp"
-            app:expandedTitleTextAppearance="@style/TextAppearance.AppCompat.Title">
+            app:expandedTitleMarginStart="0dp"
+            app:expandedTitleTextAppearance="@style/TextAppearance.AppCompat.Title"
+            app:layout_scrollFlags="scroll|exitUntilCollapsed">
 
             <androidx.viewpager2.widget.ViewPager2
                 android:id="@+id/heroViewPager"
                 android:layout_width="match_parent"
-                android:layout_height="208dp"
+                android:layout_height="184dp"
                 android:layout_marginTop="8dp"
-                android:clipToPadding="false"
                 android:clipChildren="false"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
+                android:clipToPadding="false"
                 android:overScrollMode="never"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 app:layout_collapseMode="parallax"
                 app:layout_collapseParallaxMultiplier="0.6" />
 
@@ -45,11 +45,11 @@
                 android:layout_gravity="bottom|center_horizontal"
                 android:layout_marginBottom="10dp"
                 app:dotsColor="#80FFFFFF"
+                app:dotsCornerRadius="4dp"
                 app:dotsSize="7dp"
                 app:dotsSpacing="5dp"
-                app:dotsCornerRadius="4dp"
-                app:selectedDotColor="@color/brand_primary"
-                app:progressMode="true" />
+                app:progressMode="true"
+                app:selectedDotColor="@color/brand_primary" />
         </com.google.android.material.appbar.CollapsingToolbarLayout>
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -59,46 +59,69 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingTop="10dp"
+        android:paddingTop="8dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <!-- Category Chips Container -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/categoryCard"
-            style="@style/Kf.Card.Flat"
+        <!-- Product Search Bar -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/searchLayout"
+            style="@style/Kf.TextInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="10dp"
+            android:layout_marginHorizontal="12dp"
             android:layout_marginBottom="8dp"
-            app:cardCornerRadius="@dimen/radius_md">
+            app:boxStrokeColor="@color/card_stroke_subtle"
+            app:boxStrokeWidth="1dp"
+            app:endIconMode="clear_text"
+            app:hintEnabled="false"
+            app:startIconDrawable="@drawable/ic_search_24"
+            app:startIconTint="@color/text_secondary">
 
-            <HorizontalScrollView
-                android:id="@+id/categoryScrollView"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/searchInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:scrollbars="none"
-                android:overScrollMode="never"
-                android:paddingVertical="8dp">
+                android:hint="@string/search_products_hint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:minHeight="48dp"
+                android:paddingVertical="10dp"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
+                android:textSize="14sp" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-                <LinearLayout
-                    android:id="@+id/categoryContainer"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="12dp" />
-            </HorizontalScrollView>
-        </com.google.android.material.card.MaterialCardView>
+        <!-- Category Chips Row -->
+        <HorizontalScrollView
+            android:id="@+id/categoryScrollView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingHorizontal="12dp"
+            android:paddingBottom="6dp"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/categoryChipGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true" />
+        </HorizontalScrollView>
 
         <!-- Food grid -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:clipToPadding="false"
-            android:paddingTop="4dp"
-            android:paddingBottom="96dp"
-            android:paddingHorizontal="6dp"
             android:overScrollMode="never"
+            android:paddingBottom="88dp"
             tools:listitem="@layout/user_item_food" />
     </LinearLayout>
 
@@ -107,64 +130,77 @@
         android:id="@+id/loadingAnimation"
         android:layout_width="88dp"
         android:layout_height="88dp"
-        app:lottie_rawRes="@raw/loading_animation"
+        android:layout_gravity="center"
+        android:visibility="gone"
         app:lottie_autoPlay="true"
         app:lottie_loop="true"
-        android:visibility="gone"
-        android:layout_gravity="center" />
+        app:lottie_rawRes="@raw/loading_animation" />
 
-    <!-- Empty state -->
+    <!-- Empty / Error state -->
     <LinearLayout
         android:id="@+id/emptyStateView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
         android:gravity="center"
+        android:orientation="vertical"
         android:padding="28dp"
+        android:paddingTop="120dp"
         android:visibility="gone"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <ImageView
-            android:layout_width="104dp"
-            android:layout_height="104dp"
-            android:src="@drawable/ic_empty_orders"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:alpha="0.7"
             android:contentDescription="@string/empty_state"
-            android:alpha="0.7" />
+            android:src="@drawable/ic_empty_orders" />
 
         <TextView
+            android:id="@+id/emptyStateTitle"
             style="@style/Kf.Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:gravity="center"
             android:text="@string/no_items_found" />
 
         <TextView
+            android:id="@+id/emptyStateMessage"
             style="@style/Kf.Body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:gravity="center"
-            android:text="@string/no_items"
+            android:text="@string/empty_catalog_hint"
             android:textColor="@color/text_secondary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/emptyStateActionButton"
+            style="@style/Kf.Button.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/clear_filters"
+            android:visibility="gone" />
     </LinearLayout>
 
-    <!-- Floating Cart Button -->
+    <!-- Floating Cart Summary Bar (leaves room for chat FAB on the right) -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/viewCartButton"
         style="@style/Kf.Button.Primary"
-        android:layout_width="wrap_content"
-        android:layout_height="54dp"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="56dp"
-        android:minWidth="200dp"
-        android:paddingHorizontal="24dp"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="88dp"
+        android:layout_marginBottom="16dp"
+        android:stateListAnimator="@null"
         android:text="@string/view_cart"
         android:visibility="gone"
-        app:cornerRadius="27dp"
+        app:cornerRadius="26dp"
         app:elevation="6dp"
         app:icon="@drawable/cart"
         app:iconGravity="textStart"
         app:iconPadding="8dp"
-        app:iconTint="@color/white"
-        android:stateListAnimator="@null" />
+        app:iconTint="@color/white" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

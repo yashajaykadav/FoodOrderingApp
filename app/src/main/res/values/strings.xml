@@ -466,4 +466,17 @@
     <string name="reply">Reply</string>
     <string name="user">User\n</string>
 
+    <!-- Product Catalog & Detail Upgrades -->
+    <string name="search_products_hint">Search snacks, bakery items…</string>
+    <string name="category_all">All</string>
+    <string name="quick_add_desc">Add %1$s to cart</string>
+    <string name="close_dialog">Close</string>
+    <string name="empty_catalog_hint">New products will appear here soon.</string>
+    <string name="empty_filter_hint">Try a different search or category filter.</string>
+    <string name="error_loading_products">Could not load products. Please try again.</string>
+    <string name="in_cart_count">In cart: %1$d</string>
+    <string name="view_cart_summary">View Cart (%1$d) • ₹%2$d</string>
+    <string name="save_amount_format">Save ₹%1$d</string>
+    <string name="clear_filters">Reset Filters</string>
+
 </resources>

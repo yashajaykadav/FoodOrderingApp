@@ -5,11 +5,12 @@
 
 package com.foodordering.krishnafoods.user.adapter
 
-import android.graphics.Color
 import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -21,6 +22,7 @@ import com.foodordering.krishnafoods.user.viewmodel.FoodItem
 class FoodAdapter(
     private var foodList: MutableList<FoodItem>,
     private val onItemClick: (FoodItem) -> Unit,
+    private val onQuickAddClick: (FoodItem) -> Unit = onItemClick
 ) : RecyclerView.Adapter<FoodAdapter.FoodViewHolder>() {
 
     inner class FoodViewHolder(val binding: UserItemFoodBinding) :
@@ -40,32 +42,44 @@ class FoodAdapter(
         with(holder.binding) {
             foodName.text = foodItem.name
 
+            foodCategory.text = foodItem.category.trim()
+            foodCategory.visibility = if (foodItem.category.isBlank()) View.GONE else View.VISIBLE
 
-            foodWeight.text = foodItem.weight
-
-            // Optional: Hide weight badge if data is missing
+            foodWeight.text = foodItem.weight.trim()
             foodWeight.visibility = if (foodItem.weight.isBlank()) View.GONE else View.VISIBLE
 
-            // Price Logic
-            if (foodItem.offerPrice > 0 && foodItem.offerPrice < foodItem.originalPrice) {
+            // Pricing and discount badge
+            if (foodItem.hasValidOffer) {
+                val pct = foodItem.discountPercent
+                if (pct > 0) {
+                    discountBadge.text = context.getString(R.string.discount_format, pct)
+                    discountBadge.visibility = View.VISIBLE
+                } else {
+                    discountBadge.visibility = View.GONE
+                }
+
                 foodOriginalPrice.apply {
-                    text = "₹${foodItem.originalPrice}"
+                    text = context.getString(R.string.price_format, foodItem.originalPrice)
                     paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                     visibility = View.VISIBLE
                 }
                 foodOfferPrice.apply {
-                    text = "₹${foodItem.offerPrice}"
-                    setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.price_accent))
+                    text = context.getString(R.string.price_format, foodItem.offerPrice)
+                    setTextColor(ContextCompat.getColor(context, R.color.price_accent))
                 }
             } else {
-                foodOriginalPrice.visibility = View.GONE
+                discountBadge.visibility = View.GONE
+                foodOriginalPrice.apply {
+                    paintFlags = paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                    visibility = View.GONE
+                }
                 foodOfferPrice.apply {
-                    text = "₹${foodItem.originalPrice}"
-                    setTextColor(Color.BLACK)
+                    text = context.getString(R.string.price_format, foodItem.originalPrice)
+                    setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                 }
             }
 
-            // Image Loading
+            // Image loading
             Glide.with(context)
                 .load(foodItem.imageUrl.ifBlank { R.drawable.default_img })
                 .apply(
@@ -77,6 +91,8 @@ class FoodAdapter(
                 )
                 .into(foodImage)
 
+            quickAddButton.contentDescription = context.getString(R.string.quick_add_desc, foodItem.name)
+            quickAddButton.setOnClickListener { onQuickAddClick(foodItem) }
             root.setOnClickListener { onItemClick(foodItem) }
         }
     }
@@ -84,8 +100,27 @@ class FoodAdapter(
     override fun getItemCount(): Int = foodList.size
 
     fun updateList(newList: List<FoodItem>) {
+        val diff = DiffUtil.calculateDiff(FoodDiffCallback(foodList, newList))
         foodList.clear()
         foodList.addAll(newList)
-        notifyDataSetChanged()
+        diff.dispatchUpdatesTo(this)
+    }
+
+    private class FoodDiffCallback(
+        private val oldList: List<FoodItem>,
+        private val newList: List<FoodItem>
+    ) : DiffUtil.Callback() {
+        override fun getOldListSize(): Int = oldList.size
+        override fun getNewListSize(): Int = newList.size
+
+        override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+            val oldId = oldList[oldItemPosition].id
+            val newId = newList[newItemPosition].id
+            return oldId.isNotBlank() && oldId == newId
+        }
+
+        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+            return oldList[oldItemPosition] == newList[newItemPosition]
+        }
     }
 }
