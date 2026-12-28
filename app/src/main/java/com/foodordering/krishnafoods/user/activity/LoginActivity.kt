@@ -65,11 +65,7 @@ class LoginActivity : AppCompatActivity() {
                 showToast("Please accept Terms & Privacy Policy first.")
                 return@setOnClickListener
             }
-            if (NetworkUtil.isInternetAvailable(this)) {
-                startGoogleSignIn()
-            } else {
-                NetworkUtil.showInternetDialog(this) { startGoogleSignIn() }
-            }
+            NetworkUtil.requireInternet(this) { startGoogleSignIn() }
         }
 
         // External Links

@@ -34,19 +34,21 @@ fun Context.openExternalUrl(url: String) {
         Toast.makeText(this, "Unable to open link", Toast.LENGTH_SHORT).show()
     }
 }
-fun ImageView.loadUrl(url: String?) {
-    if (url.isNullOrEmpty()) {
-        this.setImageResource(R.drawable.ic_profile_placeholder)
+private fun ImageView.loadCircularImage(url: String?, @androidx.annotation.DrawableRes placeholderRes: Int) {
+    if (url.isNullOrBlank() || url == "null") {
+        setImageResource(placeholderRes)
         return
     }
 
     Glide.with(this.context)
         .load(url)
-        .placeholder(R.drawable.ic_profile_placeholder)
-        .error(R.drawable.ic_profile_placeholder)
+        .placeholder(placeholderRes)
+        .error(placeholderRes)
         .circleCrop()
         .into(this)
 }
+
+fun ImageView.loadUrl(url: String?) = loadCircularImage(url, R.drawable.ic_profile_placeholder)
 
 // Reusable: Load User Image into a Toolbar Icon
 fun Context.loadToolbarIcon(url: String?, onLoaded: (Drawable) -> Unit) {
@@ -81,14 +83,7 @@ fun Context.showToast(message: String) {
 }
 
 // Reusable: Load User Avatar (Circular + Placeholder)
-fun ImageView.loadUserAvatar(url: String?) {
-    Glide.with(this.context)
-        .load(url)
-        .circleCrop()
-        .placeholder(R.drawable.user) // Ensure 'user' drawable exists
-        .error(R.drawable.user)
-        .into(this)
-}
+fun ImageView.loadUserAvatar(url: String?) = loadCircularImage(url, R.drawable.user)
 
 fun Context.showLogoutDialog(onConfirm: () -> Unit) {
     AlertDialog.Builder(this)
@@ -130,28 +125,24 @@ fun Context.vibrateDevice(durationMs: Long = 200) {
 }
 
 fun Context.playSound(@RawRes soundResId: Int) {
+    var mediaPlayer: MediaPlayer? = null
     try {
-        MediaPlayer().apply {
+        mediaPlayer = MediaPlayer().apply {
             setAudioAttributes(
                 AudioAttributes.Builder()
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                     .build()
             )
-            setDataSource(
-                resources.openRawResourceFd(soundResId)
-                    .also { fd ->
-                        setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
-                        fd.close()
-                    }
-            )
-            prepare()
-            setOnCompletionListener {
-                it.release()
+            resources.openRawResourceFd(soundResId).use { fd ->
+                setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
             }
+            prepare()
+            setOnCompletionListener { player -> player.release() }
             start()
         }
     } catch (e: Exception) {
+        mediaPlayer?.release()
         Log.e("ExtensionUtils", "Failed to play sound", e)
     }
 }

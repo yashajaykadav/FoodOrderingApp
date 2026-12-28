@@ -105,7 +105,7 @@ class MainActivity : AppCompatActivity() {
         val headerBinding = com.foodordering.krishnafoods.databinding.NavHeaderBinding.bind(binding.navigationView.getHeaderView(0))
         auth.currentUser?.let { user ->
             headerBinding.userName.text = user.displayName
-            headerBinding.profileImage.loadUserAvatar(user.photoUrl.toString())
+            headerBinding.profileImage.loadUserAvatar(user.photoUrl?.toString())
         }
 
         binding.navigationView.setNavigationItemSelectedListener { item ->
