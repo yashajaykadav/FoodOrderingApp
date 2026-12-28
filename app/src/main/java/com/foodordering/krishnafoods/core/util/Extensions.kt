@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge // Requires androidx.activity:activity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
@@ -34,10 +35,10 @@ fun ComponentActivity.applyEdgeToEdge(rootView: View, toolbar: View? = null) {
     }
 }
 
-// Module: Firestore Helper to get counts easily (CollectionReference extends Query)
+// Module: Firestore server-side aggregation count (1 read per 1,000 index entries; CollectionReference extends Query)
 suspend fun Query.getCountOrDash(): String {
     return try {
-        this.get().await().size().toString()
+        this.count().get(AggregateSource.SERVER).await().count.toString()
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {

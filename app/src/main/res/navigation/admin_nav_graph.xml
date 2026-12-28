@@ -11,14 +11,35 @@
         android:label="Admin Dashboard"
         tools:layout="@layout/fragment_admin_dashboard" />
 
+    <activity
+        android:id="@+id/nav_manage_items"
+        android:name="com.foodordering.krishnafoods.admin.activity.ManageItemsActivity"
+        android:label="Manage Items" />
 
+    <activity
+        android:id="@+id/nav_orders"
+        android:name="com.foodordering.krishnafoods.admin.activity.OrdersActivity"
+        android:label="View Orders" />
 
-    <fragment android:id="@+id/nav_manage_items" android:label="Manage Items" />
-<!--    <fragment android:id="@+id/nav_view_orders" android:label="View Orders" />-->
-    <fragment android:id="@+id/nav_delivered_orders" android:label="Delivered Orders" />
-    <fragment android:id="@+id/nav_user_enquiries" android:label="Enquiries" />
-    <fragment android:id="@+id/nav_settings" android:label="Settings" />
-    <fragment android:id="@+id/nav_manage_ads" android:label="Manage Ads" />
+    <activity
+        android:id="@+id/nav_delivered_orders"
+        android:name="com.foodordering.krishnafoods.admin.activity.DeliveredOrdersActivity"
+        android:label="Delivered Orders" />
+
+    <activity
+        android:id="@+id/nav_user_enquiries"
+        android:name="com.foodordering.krishnafoods.admin.activity.AdminEnquiryActivity"
+        android:label="Enquiries" />
+
+    <activity
+        android:id="@+id/nav_settings"
+        android:name="com.foodordering.krishnafoods.admin.activity.AdminSettingsActivity"
+        android:label="Settings" />
+
+    <activity
+        android:id="@+id/nav_manage_ads"
+        android:name="com.foodordering.krishnafoods.admin.activity.ManageAdvertisementActivity"
+        android:label="Manage Ads" />
 
     <fragment
         android:id="@+id/nav_feedback"
@@ -27,8 +48,10 @@
         tools:layout="@layout/fragment_admin_feedback" />
 
     <fragment
-        android:id="@+id/nav_view_orders"
-        android:name="com.foodordering.krishnafoods.admin.fragments.OrderDetailsFragment">
+        android:id="@+id/nav_order_details"
+        android:name="com.foodordering.krishnafoods.admin.fragments.OrderDetailsFragment"
+        android:label="Order Details"
+        tools:layout="@layout/fragment_order_details">
         <argument
             android:name="order_data"
             app:argType="com.foodordering.krishnafoods.admin.model.Order" />
