@@ -226,14 +226,14 @@ class CartAdapter(
         val context = binding.root.context
         if (item.offerPrice < item.originalPrice) {
             binding.foodOriginalPrice.visibility = View.VISIBLE
-            binding.foodOriginalPrice.text = context.getString(R.string.currency_format, item.originalPrice * item.quantity)
+            binding.foodOriginalPrice.text = context.getString(R.string.currency_format, item.originalPrice)
             binding.foodOriginalPrice.paintFlags = binding.foodOriginalPrice.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
 
-            binding.foodOfferPrice.text = context.getString(R.string.currency_format, item.offerPrice * item.quantity)
+            binding.foodOfferPrice.text = context.getString(R.string.currency_format, item.offerPrice)
             binding.foodOfferPrice.setTextColor(context.getColor(R.color.colorPrimary))
         } else {
             binding.foodOriginalPrice.visibility = View.GONE
-            binding.foodOfferPrice.text = context.getString(R.string.currency_format, item.originalPrice * item.quantity)
+            binding.foodOfferPrice.text = context.getString(R.string.currency_format, item.originalPrice)
             binding.foodOfferPrice.setTextColor(context.getColor(R.color.gray))
         }
     }

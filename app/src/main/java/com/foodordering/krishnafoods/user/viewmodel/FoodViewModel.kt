@@ -32,9 +32,9 @@ class FoodViewModel : ViewModel() {
 
                 // Derive categories directly from the live product stream (avoids extra Firestore read)
                 val derivedCategories = sortedList
-                    .map { it.category.trim() }
+                    .map { normalizeCategory(it.category) }
                     .filter { it.isNotEmpty() }
-                    .distinct()
+                    .distinctBy { it.lowercase() }
                     .sorted()
                 if (_categories.value != derivedCategories) {
                     _categories.value = derivedCategories
@@ -60,7 +60,7 @@ class FoodViewModel : ViewModel() {
     }
 
     fun setSelectedCategory(category: String?) {
-        _selectedCategory.value = category?.trim()?.takeIf { it.isNotEmpty() }
+        _selectedCategory.value = category?.let(::normalizeCategory)?.takeIf { it.isNotEmpty() }
     }
 
     fun setSearchQuery(query: String) {
@@ -78,12 +78,21 @@ class FoodViewModel : ViewModel() {
         val query = _searchQuery.value.orEmpty().trim().lowercase()
 
         return allItems.filter { item ->
-            val matchesCategory = category == null || item.category.trim() == category
+            val matchesCategory = category == null || normalizeCategory(item.category).equals(category, ignoreCase = true)
             val matchesQuery = query.isEmpty() ||
                 item.name.lowercase().contains(query) ||
                 item.category.lowercase().contains(query) ||
                 item.weight.lowercase().contains(query)
             matchesCategory && matchesQuery
+        }
+    }
+
+    private fun normalizeCategory(category: String): String {
+        val cleaned = category.trim().replace(Regex("\\s+"), " ")
+        return if (cleaned.equals("drink", ignoreCase = true) || cleaned.equals("drinks", ignoreCase = true)) {
+            "Drinks"
+        } else {
+            cleaned
         }
     }
 

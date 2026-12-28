@@ -113,6 +113,7 @@
     <!-- Cart & Checkout -->
     <string name="view_cart">View Cart</string>
     <string name="view_cart_summary">View Cart (%1$d) • ₹%2$d</string>
+    <string name="view_cart_count">View cart · %1$d items</string>
     <string name="cart_empty">Your cart is empty 🛒</string>
     <string name="start_shopping">Start Shopping</string>
     <string name="checkout">Checkout</string>
@@ -126,6 +127,15 @@
     <string name="placing_order">Placing your order…</string>
     <string name="order_confirmation">Order Confirmation</string>
     <string name="delivery_details">Delivery Details</string>
+    <string name="delivering_to">Delivering to</string>
+    <string name="delivery_address_unavailable">Add delivery address</string>
+    <string name="your_cart">Your cart</string>
+    <string name="price_per_item">PRICE / ITEM</string>
+    <plurals name="cart_items_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <string name="proceed_to_checkout">Proceed to checkout</string>
     <string name="order_placed_successfully">🎉 Order Placed Successfully!</string>
     <string name="thank_you_message">Thank you for your order!</string>
     <string name="order_failed">Order failed!</string>

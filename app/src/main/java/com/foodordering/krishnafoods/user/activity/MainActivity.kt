@@ -24,7 +24,6 @@ import com.foodordering.krishnafoods.user.manager.CartManager
 import com.foodordering.krishnafoods.user.util.LoadingDialog
 import com.foodordering.krishnafoods.user.util.NavigationUtils
 import com.foodordering.krishnafoods.user.util.ViewPagerAdapter
-import com.foodordering.krishnafoods.user.util.loadToolbarIcon
 import com.foodordering.krishnafoods.user.util.loadUserAvatar
 import com.foodordering.krishnafoods.user.util.showLogoutDialog
 import com.google.firebase.auth.FirebaseAuth
@@ -83,22 +82,38 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupUI() {
-        // 1. MODULAR: Load Toolbar Icon
-        val photoUrl = auth.currentUser?.photoUrl
-        loadToolbarIcon(photoUrl?.toString()) { drawable ->
-            binding.topAppBar.navigationIcon = drawable
-        }
-
         binding.topAppBar.setNavigationOnClickListener {
             binding.drawerLayout.openDrawer(GravityCompat.START)
+        }
+        binding.toolbarProfileImage.loadUserAvatar(auth.currentUser?.photoUrl?.toString())
+        binding.toolbarProfileImage.setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
         }
 
         setupNavigation()
         setupDrawer()
+        loadDeliveryAddress()
 
         binding.fabEnquiry.setOnClickListener {
             startActivity(Intent(this, UserEnquiryActivity::class.java))
         }
+    }
+
+    private fun loadDeliveryAddress() {
+        val uid = auth.currentUser?.uid
+        if (uid == null) {
+            binding.deliveryAddressText.setText(R.string.delivery_address_unavailable)
+            return
+        }
+
+        FirebaseFirestore.getInstance().collection("users").document(uid).get()
+            .addOnSuccessListener { snapshot ->
+                val address = snapshot.getString("address")?.trim().orEmpty()
+                binding.deliveryAddressText.text = address.ifBlank { getString(R.string.delivery_address_unavailable) }
+            }
+            .addOnFailureListener {
+                binding.deliveryAddressText.setText(R.string.delivery_address_unavailable)
+            }
     }
 
     private fun setupDrawer() {
@@ -135,7 +150,7 @@ class MainActivity : AppCompatActivity() {
             intArrayOf(
                 ContextCompat.getColor(this, R.color.colorAccent),
 
-                ContextCompat.getColor(this, android.R.color.white)
+                ContextCompat.getColor(this, R.color.text_secondary)
             )
         )
 

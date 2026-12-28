@@ -115,7 +115,9 @@ class CartFragment : Fragment() {
 
     private fun updateTotalPrice() {
         val total = cartAdapter.getTotalAmount()
+        val itemCount = CartManager.getCartItems().sumOf { it.quantity }
         binding.totalConfirmAmount.text = getString(R.string.total_0, total)
+        binding.cartItemsCount.text = resources.getQuantityString(R.plurals.cart_items_count, itemCount, itemCount)
     }
 
     private fun checkEmptyState() {

@@ -18,11 +18,67 @@
             <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/topAppBar"
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:background="@color/colorAccent"
-            app:navigationIcon="@drawable/user"
-            app:title="@string/krishna_foods"
-            app:titleTextColor="?attr/colorOnPrimary" />
+            android:layout_height="72dp"
+            android:background="@drawable/toolbar_gradient"
+            android:elevation="4dp"
+            app:navigationIcon="@drawable/ic_menu_24">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="72dp"
+                    android:layout_marginEnd="56dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@string/delivery_details"
+                        android:src="@drawable/location"
+                        android:tint="@color/white" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/delivering_to"
+                            android:textColor="#DFFFFFFF"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/deliveryAddressText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/address_loading"
+                            android:textColor="@color/white"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/toolbarProfileImage"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_user_bubble"
+                    android:clickable="true"
+                    android:contentDescription="@string/profile"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:scaleType="centerCrop" />
+            </com.google.android.material.appbar.MaterialToolbar>
         </com.google.android.material.appbar.AppBarLayout>
 
         <androidx.viewpager2.widget.ViewPager2
@@ -56,7 +112,8 @@
             android:layout_gravity="bottom"
             app:menu="@menu/bottom_nav_menu"
             app:itemIconTint="@color/bottom_nav_icon_tint"
-            app:backgroundTint="@color/colorAccent"
+            app:backgroundTint="@color/surface_card"
+            app:elevation="12dp"
             app:shapeAppearanceOverlay="@style/ShapeBottomNavBar" />
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>

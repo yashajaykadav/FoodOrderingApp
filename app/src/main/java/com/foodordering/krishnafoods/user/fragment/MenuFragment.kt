@@ -130,7 +130,7 @@ class MenuFragment : Fragment() {
     private fun setupUI() {
         foodAdapter = FoodAdapter(
             foodList = mutableListOf(),
-            onItemClick = { foodItem -> showFoodDetailDialog(foodItem) },
+            onItemClick = { foodItem -> handleQuickAdd(foodItem) },
             onQuickAddClick = { foodItem -> handleQuickAdd(foodItem) }
         )
 
@@ -176,12 +176,6 @@ class MenuFragment : Fragment() {
         }
 
         binding.viewCartButton.setOnClickListener { navigateToCart() }
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.appBarLayout) { v, insets ->
-            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(0, sysBars.top, 0, 0)
-            insets
-        }
     }
 
     private fun setupObservers() {
@@ -367,10 +361,9 @@ class MenuFragment : Fragment() {
     private fun updateCartUI() {
         val items = CartManager.getCartItems()
         val totalQty = items.sumOf { it.quantity }
-        val totalAmount = items.sumOf { it.effectivePrice * it.quantity }
 
         if (totalQty > 0) {
-            binding.viewCartButton.text = getString(R.string.view_cart_summary, totalQty, totalAmount)
+            binding.viewCartButton.text = getString(R.string.view_cart_count, totalQty)
             binding.viewCartButton.slideUpAndShow()
         } else {
             binding.viewCartButton.slideDownAndHide()

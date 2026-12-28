@@ -40,12 +40,12 @@ class FoodAdapter(
         val context = holder.itemView.context
 
         with(holder.binding) {
-            foodName.text = foodItem.name
+            foodName.text = foodItem.name.trim().replace(Regex("\\s+"), " ")
 
             foodCategory.text = foodItem.category.trim()
             foodCategory.visibility = if (foodItem.category.isBlank()) View.GONE else View.VISIBLE
 
-            foodWeight.text = foodItem.weight.trim()
+            foodWeight.text = formatWeight(foodItem.weight)
             foodWeight.visibility = if (foodItem.weight.isBlank()) View.GONE else View.VISIBLE
 
             // Pricing and discount badge
@@ -98,6 +98,14 @@ class FoodAdapter(
     }
 
     override fun getItemCount(): Int = foodList.size
+
+    private fun formatWeight(rawWeight: String): String {
+        val value = rawWeight.trim().replace(Regex("\\s+"), " ")
+        return when (value.lowercase()) {
+            "1pc", "1 pcs", "1 piece", "1 pieces", "pc", "pcs", "piece", "pieces" -> "1 pc"
+            else -> value
+        }
+    }
 
     fun updateList(newList: List<FoodItem>) {
         val diff = DiffUtil.calculateDiff(FoodDiffCallback(foodList, newList))
