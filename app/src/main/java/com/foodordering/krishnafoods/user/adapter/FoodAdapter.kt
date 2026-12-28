@@ -10,7 +10,6 @@ import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.graphics.toColorInt
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -56,7 +55,7 @@ class FoodAdapter(
                 }
                 foodOfferPrice.apply {
                     text = "₹${foodItem.offerPrice}"
-                    setTextColor("#E53935".toColorInt()) // Red
+                    setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.price_accent))
                 }
             } else {
                 foodOriginalPrice.visibility = View.GONE

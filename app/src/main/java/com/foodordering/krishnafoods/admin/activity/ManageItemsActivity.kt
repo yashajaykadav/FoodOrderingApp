@@ -12,8 +12,10 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.foodordering.krishnafoods.R
 import com.foodordering.krishnafoods.admin.adapter.FoodItemAdapter
@@ -22,7 +24,6 @@ import com.foodordering.krishnafoods.admin.ui.FoodItemSheetHelper
 import com.foodordering.krishnafoods.admin.viewmodel.ManageItemsViewModel
 import com.foodordering.krishnafoods.admin.viewmodel.ManageItemsViewModelFactory
 import com.foodordering.krishnafoods.databinding.AdminActivityManageItemsBinding
-import com.foodordering.krishnafoods.core.util.applyEdgeToEdge
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -91,8 +92,7 @@ class ManageItemsActivity : AppCompatActivity() {
     }
 
     private fun setupWindowInsets() {
-        // Use the reusable extension for basic edge-to-edge
-        applyEdgeToEdge(binding.coordinatorLayout)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
 
         // Custom logic for FAB and Toolbar specific to this layout
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.coordinatorLayout) { _, insets ->
@@ -110,8 +110,10 @@ class ManageItemsActivity : AppCompatActivity() {
 
     private fun observeViewModel() {
         lifecycleScope.launch {
-            viewModel.filteredFoodItems.collectLatest { items ->
-                adapter.submitList(items)
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.filteredFoodItems.collectLatest { items ->
+                    adapter.submitList(items)
+                }
             }
         }
     }

@@ -30,11 +30,6 @@ android {
         buildConfigField("String", "CLOUDINARY_UPLOAD_PRESET", "\"${project.property("CLOUDINARY_UPLOAD_PRESET")}\"")
 
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${project.property("FIREBASE_PROJECT_ID")}\"")
-        buildConfigField(
-            "String",
-            "FCM_ENDPOINT",
-            "\"https://fcm.googleapis.com/v1/projects/${project.property("FIREBASE_PROJECT_ID")}/messages:send\""
-        )
         // Google Sign-In
         buildConfigField( "String", "DEFAULT_WEB_CLIENT_ID", "\"${project.property("DEFAULT_WEB_CLIENT_ID")}\"")
     }
@@ -85,14 +80,10 @@ dependencies {
 
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
-    implementation(libs.firebase.database)
     implementation(libs.firebase.messaging)
 
     implementation(libs.cloudinary.android)
     implementation("com.google.android.play:app-update-ktx:2.1.0")
-
-
-    implementation(libs.google.auth.library.oauth2.http)
 
     implementation(libs.okhttp)
 
@@ -108,7 +99,6 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
-    annotationProcessor(libs.glide.compiler)
     implementation(libs.lottie)
     implementation(libs.dotsindicator)
     implementation(libs.gson)

@@ -120,9 +120,10 @@ class EnquiryCoreViewModel : ViewModel() {
         val uniqueUserIds = list.map { it.userId }.distinct()
 
         uniqueUserIds.forEach { userId ->
-            if (userCache.containsKey(userId)) {
+            val cachedName = userCache[userId]
+            if (cachedName != null) {
                 // Apply cached name immediately
-                updateLocalList(userId, userCache[userId]!!)
+                updateLocalList(userId, cachedName)
             } else {
                 // Fetch from network
                 EnquiryRepository.getUserName(userId) { name ->

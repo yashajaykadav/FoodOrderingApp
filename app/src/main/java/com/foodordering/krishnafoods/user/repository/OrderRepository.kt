@@ -34,7 +34,7 @@ class OrderRepository(private val db: FirebaseFirestore = FirebaseFirestore.getI
                 )
             },
             "totalAmount" to totalAmount,
-            "orderDate" to SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()),
+            "orderDate" to SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date()),
             "status" to status
         )
 

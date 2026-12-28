@@ -170,16 +170,16 @@ class OrderConfirmationActivity : AppCompatActivity() {
     private fun updatePriceSummary() {
         val totals = calculateTotals(cartItemsWithDetails)
 
-        binding.subtotalValue.text = getString(R.string.currency_format, totals.original.toInt())
+        binding.subtotalValue.text = getString(R.string.currency_format, kotlin.math.round(totals.original).toInt())
 
         if (totals.savings > 0.0) {
             binding.savingsRow.visibility = View.VISIBLE
-            binding.savingsValue.text = getString(R.string.savings_format, totals.savings.toInt())
+            binding.savingsValue.text = getString(R.string.savings_format, kotlin.math.round(totals.savings).toInt())
         } else {
             binding.savingsRow.visibility = View.GONE
         }
 
-        binding.totalAmountValue.text = getString(R.string.currency_format, totals.finalAmount.toInt())
+        binding.totalAmountValue.text = getString(R.string.currency_format, kotlin.math.round(totals.finalAmount).toInt())
     }
 
     private fun calculateTotals(items: List<FoodItem>): OrderTotals {

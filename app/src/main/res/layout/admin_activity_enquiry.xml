@@ -5,20 +5,17 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="@color/surface_page"
     tools:context=".admin.activity.AdminEnquiryActivity">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/enquiryToolbar"
+        style="@style/Kf.Toolbar"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="?attr/actionBarSize"
         app:title="User Enquiries"
         app:titleCentered="true"
         app:navigationIcon="@drawable/ic_arrow_back"
-        android:background="@color/colorAccent"
-        app:titleTextColor="@android:color/white"
-        app:titleTextAppearance="@style/TextAppearance.Widget.AppCompat.Toolbar.Title"
-        app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -27,7 +24,9 @@
         android:id="@+id/recyclerViewEnquiries"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:clipToPadding="false"
+        android:padding="12dp"
+        android:overScrollMode="never"
         app:layout_constraintTop_toBottomOf="@id/enquiryToolbar"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -38,10 +37,11 @@
         android:id="@+id/progressBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:indeterminateTint="@color/brand_primary"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/enquiryToolbar" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

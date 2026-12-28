@@ -45,9 +45,11 @@ class FoodItemSheetHelper(private val context: Context) {
                 val newOriginal = etOriginalPrice.text.toString().toIntOrNull()
                 val newOffer = etOfferPrice.text.toString().toIntOrNull()
 
-                if (validateInput(newOriginal, newOffer)) {
-                    onUpdate(foodItem.id, newOriginal!!, newOffer)
+                if (newOriginal != null && validateInput(newOriginal, newOffer)) {
+                    onUpdate(foodItem.id, newOriginal, newOffer)
                     dialog.dismiss()
+                } else if (newOriginal == null) {
+                    validateInput(null, newOffer)
                 }
             }
         }
@@ -69,8 +71,8 @@ class FoodItemSheetHelper(private val context: Context) {
             Toast.makeText(context, "Original price must be positive", Toast.LENGTH_SHORT).show()
             return false
         }
-        if (offer != null && offer >= original) {
-            Toast.makeText(context, "Offer price must be less than original", Toast.LENGTH_SHORT).show()
+        if (offer != null && (offer <= 0 || offer >= original)) {
+            Toast.makeText(context, "Offer price must be positive and less than original", Toast.LENGTH_SHORT).show()
             return false
         }
         return true

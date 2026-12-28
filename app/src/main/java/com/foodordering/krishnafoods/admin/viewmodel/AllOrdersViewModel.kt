@@ -79,6 +79,7 @@ class AllOrdersViewModel(application: Application) : AndroidViewModel(applicatio
         }
 
         updates["status"] = newStatus
+        updates["updatedAt"] = System.currentTimeMillis()
         if (action == OrderAction.REJECT && reason != null) {
             updates["rejectionReason"] = reason
         }

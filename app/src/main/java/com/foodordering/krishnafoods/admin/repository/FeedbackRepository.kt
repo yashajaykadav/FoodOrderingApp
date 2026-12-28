@@ -70,6 +70,8 @@ class FeedbackRepository {
                     users.forEach { userDoc ->
                         userMap[userDoc.id] = userDoc.getString("name") ?: "Unknown"
                     }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e("FeedbackRepository", "Failed to load user name for feedback", e)
                 }

@@ -98,6 +98,7 @@ class OrdersFragment : Fragment() {
         orderListenerRegistration = db.collection("orders")
             .whereEqualTo("userId", userId)
             .addSnapshotListener { documents, e ->
+                if (!isAdded || _binding == null) return@addSnapshotListener
                 binding.swipeRefreshLayout.isRefreshing = false
 
                 if (e != null) {
@@ -120,7 +121,7 @@ class OrdersFragment : Fragment() {
 
     private fun mapDocumentToOrder(doc: DocumentSnapshot): OrderItem? {
         return try {
-            val totalAmount = (doc.get("totalAmount") as? Number)?.toInt() ?: 0
+            val totalAmount = (doc.get("totalAmount") as? Number)?.toDouble()?.let { kotlin.math.round(it).toInt() } ?: 0
 
             OrderItem(
                 id = doc.id,
@@ -155,13 +156,21 @@ class OrdersFragment : Fragment() {
     }
 
     private fun cancelOrder(order: OrderItem) {
+        val updates = mapOf(
+            "status" to "Cancelled",
+            "updatedAt" to System.currentTimeMillis()
+        )
         db.collection("orders").document(order.id)
-            .update("status", "Cancelled")
+            .update(updates)
             .addOnSuccessListener {
-                Snackbar.make(binding.root, "Order cancelled successfully", Snackbar.LENGTH_SHORT).show()
+                if (isAdded && _binding != null) {
+                    Snackbar.make(binding.root, "Order cancelled successfully", Snackbar.LENGTH_SHORT).show()
+                }
             }
             .addOnFailureListener {
-                Snackbar.make(binding.root, "Failed to cancel order", Snackbar.LENGTH_LONG).show()
+                if (isAdded && _binding != null) {
+                    Snackbar.make(binding.root, "Failed to cancel order", Snackbar.LENGTH_LONG).show()
+                }
             }
     }
 

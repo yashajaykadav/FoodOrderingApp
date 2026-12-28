@@ -1,6 +1,6 @@
 package com.foodordering.krishnafoods.admin.model
 
-import com.google.firebase.database.IgnoreExtraProperties
+import com.google.firebase.firestore.IgnoreExtraProperties
 
 @IgnoreExtraProperties
 data class User(

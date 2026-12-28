@@ -6,6 +6,7 @@ import android.os.Parcelable
 import com.foodordering.krishnafoods.admin.util.FirestoreMapper
 import com.google.firebase.firestore.DocumentSnapshot
 import kotlinx.parcelize.Parcelize
+import kotlin.math.roundToInt
 
 @Parcelize
 data class Order(
@@ -34,7 +35,7 @@ data class Order(
                 orderId = doc.id,
                 userId = doc.getString("userId") ?: "",
                 shopName = doc.getString("shopName") ?: "",
-                totalAmount = (doc.get("totalAmount") as? Number)?.toInt() ?: 0,
+                totalAmount = (doc.get("totalAmount") as? Number)?.toDouble()?.roundToInt() ?: 0,
                 status = doc.getString("status") ?: STATUS_PENDING,
                 // Module: Uses the shared parser we created earlier
                 items = FirestoreMapper.parseFoodItems(doc.get("items")),

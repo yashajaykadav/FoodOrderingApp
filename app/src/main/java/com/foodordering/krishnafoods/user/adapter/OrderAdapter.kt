@@ -28,10 +28,10 @@ class OrderAdapter(
 
             // Format date
             val formattedDate = try {
-                val inputFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+                val inputFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
                 val date = inputFormat.parse(order.orderDate)
                 val outputFormat = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
-                outputFormat.format(date!!)
+                date?.let { outputFormat.format(it) } ?: order.orderDate
             } catch (_: Exception) {
                 order.orderDate
             }
@@ -46,8 +46,12 @@ class OrderAdapter(
                     binding.orderStatus.setBackgroundResource(R.drawable.bg_status_pending)
                     binding.orderStatus.setTextColor(ContextCompat.getColor(context, R.color.white))
                 }
-                "completed" -> {
+                "accepted" -> {
                     binding.orderStatus.setBackgroundResource(R.drawable.bg_status_accepted)
+                    binding.orderStatus.setTextColor(ContextCompat.getColor(context, R.color.white))
+                }
+                "delivered", "completed" -> {
+                    binding.orderStatus.setBackgroundResource(R.drawable.bg_status_delivered)
                     binding.orderStatus.setTextColor(ContextCompat.getColor(context, R.color.white))
                 }
                 "cancelled", "rejected" -> {
@@ -56,7 +60,7 @@ class OrderAdapter(
                 }
                 else -> {
                     binding.orderStatus.setBackgroundResource(R.drawable.bg_status_pending)
-                    binding.orderStatus.setTextColor(ContextCompat.getColor(context, R.color.black))
+                    binding.orderStatus.setTextColor(ContextCompat.getColor(context, R.color.white))
                 }
             }
 

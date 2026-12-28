@@ -18,10 +18,10 @@
         android:layout_height="wrap_content"
         android:padding="12dp">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/foodImage"
-            android:layout_width="80dp"
-            android:layout_height="80dp"
+            android:layout_width="84dp"
+            android:layout_height="84dp"
             android:contentDescription="@string/item_image"
             android:scaleType="centerCrop"
             android:src="@drawable/default_img"
@@ -29,12 +29,13 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            android:background="#F5F5F5" />
+            android:background="@color/image_placeholder_bg" />
 
         <ImageButton
             android:id="@+id/btnRemove"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/remove"
             android:src="@drawable/ic_delete"
@@ -50,8 +51,8 @@
             android:layout_marginEnd="4dp"
             android:ellipsize="end"
             android:maxLines="1"
-            tools:text="Delicious Spicy Burger"
-            android:textColor="#FF1A1A1A"
+            tools:text="Masala Sev"
+            android:textColor="@color/text_primary"
             android:textSize="16sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@id/btnRemove"
@@ -65,8 +66,8 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            tools:text="Fast Food"
-            android:textColor="#80000000"
+            tools:text="Namkeen"
+            android:textColor="@color/text_secondary"
             android:textSize="12sp"
             app:layout_constraintEnd_toEndOf="@id/foodName"
             app:layout_constraintStart_toStartOf="@id/foodName"
@@ -78,7 +79,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             tools:text="250g"
-            android:textColor="#80000000"
+            android:textColor="@color/text_secondary"
             android:textSize="12sp"
             android:drawablePadding="4dp"
             app:drawableStartCompat="@drawable/ic_weight"
@@ -88,7 +89,7 @@
         <LinearLayout
             android:id="@+id/quantityLayout"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/rounded_quantity_bg"
@@ -99,18 +100,18 @@
 
             <ImageButton
                 android:id="@+id/btnDecrease"
-                android:layout_width="44dp"
+                android:layout_width="48dp"
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/minus"
                 app:tint="@color/colorError"
                 android:scaleType="centerInside"
-                android:padding="10dp"
+                android:padding="12dp"
                 android:contentDescription="@string/decrease_quantity"/>
 
             <EditText
                 android:id="@+id/quantityText"
-                android:layout_width="48dp"
+                android:layout_width="44dp"
                 android:layout_height="match_parent"
                 android:autofillHints=""
                 android:background="@android:color/transparent"
@@ -118,8 +119,8 @@
                 android:inputType="number"
                 android:maxLength="4"
                 android:text="@string/qty_1"
-                android:textColor="@android:color/black"
-                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
                 android:textStyle="bold"
                 android:focusable="true"
                 android:focusableInTouchMode="true"
@@ -129,13 +130,13 @@
 
             <ImageButton
                 android:id="@+id/btnIncrease"
-                android:layout_width="44dp"
+                android:layout_width="48dp"
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/add"
                 app:tint="@color/card_green"
                 android:scaleType="centerInside"
-                android:padding="10dp"
+                android:padding="12dp"
                 android:contentDescription="@string/increase_quantity"/>
         </LinearLayout>
 
@@ -156,8 +157,8 @@
                 android:id="@+id/foodOriginalPrice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:text="$120.00"
-                android:textColor="#80000000"
+                tools:text="₹120"
+                android:textColor="@color/text_secondary"
                 android:textSize="12sp"
                 android:visibility="visible"
                 app:layout_constrainedWidth="true"
@@ -168,8 +169,8 @@
                 android:id="@+id/foodOfferPrice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                tools:text="$100.00"
-                android:textColor="#FF1A1A1A"
+                tools:text="₹100"
+                android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:maxLines="1"

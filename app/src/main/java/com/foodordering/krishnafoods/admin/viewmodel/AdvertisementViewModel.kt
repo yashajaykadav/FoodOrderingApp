@@ -13,15 +13,19 @@ import androidx.lifecycle.viewModelScope
 import com.foodordering.krishnafoods.admin.model.Advertisement
 import com.foodordering.krishnafoods.admin.util.CloudinaryHelper
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class AdvertisementViewModel : ViewModel() {
 
     private val db = FirebaseFirestore.getInstance()
     private val TAG = "AdDebug"
+    private var adsListener: ListenerRegistration? = null
 
     private val _ads = MutableStateFlow<List<Advertisement>>(emptyList())
     val ads = _ads.asStateFlow()
@@ -39,7 +43,8 @@ class AdvertisementViewModel : ViewModel() {
     private fun loadAdvertisements() {
         Log.d(TAG, "1. Starting to load advertisements...")
 
-        db.collection("advertisements")
+        adsListener?.remove()
+        adsListener = db.collection("advertisements")
             .orderBy("timestamp", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshots, error ->
 
@@ -73,8 +78,6 @@ class AdvertisementViewModel : ViewModel() {
             }
     }
 
-    // ... (Keep saveAdvertisement and deleteAdvertisement as they were) ...
-
     fun saveAdvertisement(uri: Uri?, currentId: String?, currentUrl: String?) {
         if (uri == null && currentUrl == null) {
             _operationStatus.value = Result.failure(Exception("Please select an image"))
@@ -84,7 +87,11 @@ class AdvertisementViewModel : ViewModel() {
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                val finalUrl = if (uri != null) CloudinaryHelper.uploadImage(uri) else currentUrl!!
+                val finalUrl = when {
+                    uri != null -> CloudinaryHelper.uploadImage(uri, prefix = "ad")
+                    currentUrl != null -> currentUrl
+                    else -> throw IllegalStateException("Please select an image")
+                }
 
                 val adId = currentId ?: db.collection("advertisements").document().id
                 val adData = Advertisement(
@@ -94,8 +101,10 @@ class AdvertisementViewModel : ViewModel() {
                     timestamp = System.currentTimeMillis()
                 )
 
-                db.collection("advertisements").document(adId).set(adData)
+                db.collection("advertisements").document(adId).set(adData).await()
                 _operationStatus.value = Result.success("Advertisement Saved")
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Upload Failed: ${e.message}")
                 _operationStatus.value = Result.failure(e)
@@ -106,11 +115,22 @@ class AdvertisementViewModel : ViewModel() {
     }
 
     fun deleteAdvertisement(adId: String) {
-        // ... same as before
         viewModelScope.launch {
-            db.collection("advertisements").document(adId).delete()
+            try {
+                db.collection("advertisements").document(adId).delete().await()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Delete Failed: ${e.message}")
+                _operationStatus.value = Result.failure(e)
+            }
         }
     }
 
     fun resetStatus() { _operationStatus.value = null }
+
+    override fun onCleared() {
+        super.onCleared()
+        adsListener?.remove()
+    }
 }

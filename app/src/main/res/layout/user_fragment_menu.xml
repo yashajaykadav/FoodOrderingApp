@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/colorBackground">
+    android:background="@color/surface_page">
 
     <!-- Collapsible AppBar with Parallax Banner -->
     <com.google.android.material.appbar.AppBarLayout
@@ -25,32 +25,31 @@
             app:expandedTitleMarginEnd="0dp"
             app:expandedTitleTextAppearance="@style/TextAppearance.AppCompat.Title">
 
-            <!-- Direct ViewPager2 without CardView -->
             <androidx.viewpager2.widget.ViewPager2
                 android:id="@+id/heroViewPager"
                 android:layout_width="match_parent"
-                android:layout_height="220dp"
+                android:layout_height="208dp"
+                android:layout_marginTop="8dp"
                 android:clipToPadding="false"
                 android:clipChildren="false"
-                android:paddingStart="40dp"
-                android:paddingEnd="40dp"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
                 android:overScrollMode="never"
                 app:layout_collapseMode="parallax"
                 app:layout_collapseParallaxMultiplier="0.6" />
 
-            <!-- Dots indicator -->
             <com.tbuonomo.viewpagerdotsindicator.DotsIndicator
                 android:id="@+id/dotsIndicator"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|center_horizontal"
-                android:layout_marginBottom="12dp"
-                app:dotsColor="@color/colorAccent"
-                app:dotsSize="8dp"
-                app:dotsSpacing="4dp"
+                android:layout_marginBottom="10dp"
+                app:dotsColor="#80FFFFFF"
+                app:dotsSize="7dp"
+                app:dotsSpacing="5dp"
                 app:dotsCornerRadius="4dp"
-                app:selectedDotColor="@color/colorAccent"
-                app:progressMode="true"/>
+                app:selectedDotColor="@color/brand_primary"
+                app:progressMode="true" />
         </com.google.android.material.appbar.CollapsingToolbarLayout>
 
     </com.google.android.material.appbar.AppBarLayout>
@@ -60,21 +59,18 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingTop="8dp"
+        android:paddingTop="10dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <!-- Category Chips Card -->
+        <!-- Category Chips Container -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/categoryCard"
+            style="@style/Kf.Card.Flat"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginHorizontal="10dp"
             android:layout_marginBottom="8dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="@android:color/white">
+            app:cardCornerRadius="@dimen/radius_md">
 
             <HorizontalScrollView
                 android:id="@+id/categoryScrollView"
@@ -82,16 +78,14 @@
                 android:layout_height="wrap_content"
                 android:scrollbars="none"
                 android:overScrollMode="never"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp">
+                android:paddingVertical="8dp">
 
                 <LinearLayout
                     android:id="@+id/categoryContainer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"/>
+                    android:paddingHorizontal="12dp" />
             </HorizontalScrollView>
         </com.google.android.material.card.MaterialCardView>
 
@@ -102,23 +96,22 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingTop="4dp"
-            android:paddingBottom="80dp"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
+            android:paddingBottom="96dp"
+            android:paddingHorizontal="6dp"
             android:overScrollMode="never"
-            tools:listitem="@layout/user_item_food"/>
+            tools:listitem="@layout/user_item_food" />
     </LinearLayout>
 
     <!-- Lottie loading -->
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/loadingAnimation"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
+        android:layout_width="88dp"
+        android:layout_height="88dp"
         app:lottie_rawRes="@raw/loading_animation"
         app:lottie_autoPlay="true"
         app:lottie_loop="true"
         android:visibility="gone"
-        android:layout_gravity="center"/>
+        android:layout_gravity="center" />
 
     <!-- Empty state -->
     <LinearLayout
@@ -127,58 +120,51 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:gravity="center"
-        android:padding="24dp"
+        android:padding="28dp"
         android:visibility="gone"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <ImageView
-            android:layout_width="96dp"
-            android:layout_height="96dp"
+            android:layout_width="104dp"
+            android:layout_height="104dp"
             android:src="@drawable/ic_empty_orders"
             android:contentDescription="@string/empty_state"
-            android:alpha="0.6"/>
+            android:alpha="0.7" />
 
         <TextView
+            style="@style/Kf.Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/no_items_found"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:paddingTop="16dp"
-            android:textColor="@color/text_primary"/>
+            android:layout_marginTop="16dp"
+            android:text="@string/no_items_found" />
 
         <TextView
+            style="@style/Kf.Body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/no_items"
-            android:textSize="14sp"
-            android:paddingTop="4dp"
+            android:layout_marginTop="6dp"
             android:gravity="center"
-            android:textColor="@color/text_secondary"/>
+            android:text="@string/no_items"
+            android:textColor="@color/text_secondary" />
     </LinearLayout>
 
     <!-- Floating Cart Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/viewCartButton"
-        style="@style/Widget.Material3.Button.ElevatedButton"
+        style="@style/Kf.Button.Primary"
         android:layout_width="wrap_content"
-        android:layout_height="56dp"
+        android:layout_height="54dp"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="55dp"
+        android:layout_marginBottom="56dp"
         android:minWidth="200dp"
+        android:paddingHorizontal="24dp"
         android:text="@string/view_cart"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:textColor="@android:color/white"
         android:visibility="gone"
-        app:backgroundTint="@color/colorAccent"
-        app:cornerRadius="28dp"
-        app:elevation="8dp"
+        app:cornerRadius="27dp"
+        app:elevation="6dp"
         app:icon="@drawable/cart"
         app:iconGravity="textStart"
         app:iconPadding="8dp"
-        app:iconTint="@android:color/white"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:stateListAnimator="@null"/>
+        app:iconTint="@color/white"
+        android:stateListAnimator="@null" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -6,13 +6,13 @@
     android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/gradient_background"
+    android:background="@color/surface_page"
     tools:context=".user.activity.LoginActivity">
 
     <ImageView
         android:id="@+id/waveTop"
         android:layout_width="0dp"
-        android:layout_height="100dp"
+        android:layout_height="96dp"
         android:adjustViewBounds="true"
         android:scaleType="fitXY"
         android:src="@drawable/wave_top"
@@ -21,109 +21,112 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <ImageView
-        android:id="@+id/logo"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="16dp"
-        android:src="@drawable/krishna_logo"
-        android:contentDescription="@string/app_logo_description"
-        android:elevation="8dp"
-        app:layout_constraintDimensionRatio="1:1"
-        app:layout_constraintWidth_percent="0.35"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/waveTop" />
-
-    <TextView
-        android:id="@+id/welcomeMessage"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/welcome_message"
-        android:textColor="@android:color/black"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:letterSpacing="0.02"
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/logoCard"
+        style="@style/Kf.Card"
+        android:layout_width="116dp"
+        android:layout_height="116dp"
+        android:layout_marginTop="12dp"
+        app:cardCornerRadius="28dp"
+        app:cardElevation="4dp"
         app:layout_constraintVertical_chainStyle="packed"
-        app:layout_constraintVertical_bias="0.4"
-        app:layout_constraintTop_toBottomOf="@id/logo"
-        app:layout_constraintBottom_toTopOf="@id/signInInstruction"
+        app:layout_constraintVertical_bias="0.38"
+        app:layout_constraintTop_toBottomOf="@id/waveTop"
+        app:layout_constraintBottom_toTopOf="@id/loginCard"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent">
 
-    <TextView
-        android:id="@+id/signInInstruction"
+        <ImageView
+            android:id="@+id/logo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/krishna_logo"
+            android:contentDescription="@string/app_logo_description" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/loginCard"
+        style="@style/Kf.Card"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="32dp"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:text="@string/sign_in_instruction"
-        android:textColor="#757575"
-        android:textSize="14sp"
-        app:layout_constraintTop_toBottomOf="@id/welcomeMessage"
-        app:layout_constraintBottom_toTopOf="@id/acceptTerms"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <CheckBox
-        android:id="@+id/acceptTerms"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:text="@string/accept_terms"
-        android:textColor="@android:color/black"
-        android:textSize="14sp"
-        app:buttonTint="@color/google_blue"
-        app:layout_constraintWidth_percent="0.85"
-        app:layout_constraintTop_toBottomOf="@id/signInInstruction"
-        app:layout_constraintBottom_toTopOf="@id/btnGoogleSignIn"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnGoogleSignIn"
-        android:layout_width="0dp"
-        android:layout_height="60dp"
-        android:layout_marginTop="16dp"
-        android:text="@string/sign_in_with_google"
-        android:textAllCaps="false"
-        android:textColor="@android:color/white"
-        android:textSize="16sp"
-        app:cornerRadius="12dp"
-        app:backgroundTint="@color/google_blue"
-        app:elevation="4dp"
-        app:icon="@drawable/google"
-        app:iconGravity="textStart"
-        app:iconPadding="12dp"
-        app:iconSize="24dp"
-        app:iconTint="@null"
-        app:layout_constraintWidth_percent="0.85"
-        app:layout_constraintTop_toBottomOf="@id/acceptTerms"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="24dp"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="2dp"
+        app:contentPadding="24dp"
+        app:layout_constraintTop_toBottomOf="@id/logoCard"
         app:layout_constraintBottom_toTopOf="@id/footer"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent">
 
-    <ImageView
-        android:id="@+id/waveBottom"
-        android:layout_width="match_parent"
-        android:layout_height="100dp"
-        android:scaleType="fitXY"
-        android:src="@drawable/wave_bottom"
-        android:contentDescription="@null"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
+
+            <TextView
+                android:id="@+id/welcomeMessage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/welcome_message"
+                android:textColor="@color/text_primary"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.01" />
+
+            <TextView
+                android:id="@+id/signInInstruction"
+                style="@style/Kf.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/sign_in_instruction"
+                android:textColor="@color/text_secondary" />
+
+            <CheckBox
+                android:id="@+id/acceptTerms"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min"
+                android:layout_marginTop="20dp"
+                android:text="@string/accept_terms"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                app:buttonTint="@color/brand_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGoogleSignIn"
+                style="@style/Kf.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/sign_in_with_google"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                app:backgroundTint="@color/google_blue"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/google"
+                app:iconGravity="textStart"
+                app:iconPadding="12dp"
+                app:iconSize="22dp"
+                app:iconTint="@null" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <LinearLayout
         android:id="@+id/footer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="4dp"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingVertical="8dp"
-        app:layout_constraintWidth_percent="0.9"
+        android:paddingVertical="4dp"
         app:layout_constraintBottom_toTopOf="@id/waveBottom"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
@@ -132,9 +135,10 @@
             android:id="@+id/privacyPolicy"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target_min"
             android:layout_weight="1"
             android:gravity="center"
-            android:padding="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:text="@string/privacy_policy"
             android:textColor="@color/darkBlue"
             android:textSize="12sp"
@@ -143,19 +147,31 @@
         <View
             android:layout_width="1dp"
             android:layout_height="16dp"
-            android:background="#BDBDBD" />
+            android:background="@color/divider_subtle" />
 
         <TextView
             android:id="@+id/termsOfService"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target_min"
             android:layout_weight="1"
             android:gravity="center"
-            android:padding="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:text="@string/terms_of_service"
             android:textColor="@color/darkBlue"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
+
+    <ImageView
+        android:id="@+id/waveBottom"
+        android:layout_width="match_parent"
+        android:layout_height="76dp"
+        android:scaleType="fitXY"
+        android:src="@drawable/wave_bottom"
+        android:contentDescription="@null"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

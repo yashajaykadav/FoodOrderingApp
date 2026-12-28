@@ -43,7 +43,7 @@ class UserRepository {
 
         val ordersDeferred = async { db.collection("orders").whereEqualTo("userId", userId).get().await() }
         val feedbackDeferred = async { db.collection("feedback").whereEqualTo("userId", userId).get().await() }
-        val enquiriesDeferred = async { db.collection("enquiry").whereEqualTo("userId", userId).get().await() }
+        val enquiriesDeferred = async { userRef.collection("enquiries").get().await() }
 
         val refsToDelete = buildList {
             add(userRef)

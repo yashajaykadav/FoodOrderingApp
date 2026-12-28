@@ -5,24 +5,25 @@
     android:id="@+id/coordinatorLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white">
+    android:background="@color/surface_page">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/toolbar_gradient"
         android:theme="@style/ThemeOverlay.Material3.Dark.ActionBar"
-        app:elevation="4dp">
+        app:elevation="2dp">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/OrderManage"
+            style="@style/Kf.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/colorAccent"
+            android:background="@android:color/transparent"
+            app:elevation="0dp"
             app:title="Manage Items"
-            app:titleTextColor="@color/white"
             app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="@color/white"
             android:contentDescription="@string/back" />
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -33,12 +34,12 @@
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <com.google.android.material.card.MaterialCardView
+            style="@style/Kf.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="12dp"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="0dp">
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginVertical="12dp"
+            app:cardCornerRadius="@dimen/radius_md">
 
             <androidx.appcompat.widget.SearchView
                 android:id="@+id/searchView"
@@ -47,7 +48,7 @@
                 android:iconifiedByDefault="false"
                 android:queryHint="Search food..."
                 android:background="@null"
-                android:contentDescription="@string/search"/>
+                android:contentDescription="@string/search" />
         </com.google.android.material.card.MaterialCardView>
 
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -59,13 +60,13 @@
                 android:id="@+id/recyclerViewFoodItems"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="88dp"
+                android:paddingHorizontal="10dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="96dp"
                 android:clipToPadding="false"
                 android:scrollbars="vertical"
-                android:contentDescription="@string/food_section"/>
+                android:overScrollMode="never"
+                android:contentDescription="@string/food_section" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
     </LinearLayout>
 
@@ -76,10 +77,12 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
         android:text="@string/add_item"
+        android:textAllCaps="false"
+        android:textStyle="bold"
         android:textColor="@color/white"
-        android:backgroundTint="@color/colorAccent"
+        app:backgroundTint="@color/brand_primary"
         android:contentDescription="@string/add_item_description"
         app:icon="@drawable/add"
-        app:iconTint="@color/white"/>
+        app:iconTint="@color/white" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

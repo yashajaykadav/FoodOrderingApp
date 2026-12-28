@@ -196,6 +196,7 @@ class MenuFragment : Fragment() {
             .limit(10)
             .get()
             .addOnSuccessListener { result ->
+                if (!isAdded || _binding == null) return@addOnSuccessListener
                 val urls = result.documents.mapNotNull { it.getString("imageUrl") }
                 if (urls.isNotEmpty()) {
                     val adapter = BannerAdapter { /* Handle banner click if needed */ }
@@ -213,7 +214,11 @@ class MenuFragment : Fragment() {
                     binding.heroViewPager.isVisible = false
                 }
             }
-            .addOnFailureListener { binding.heroViewPager.isVisible = false }
+            .addOnFailureListener {
+                if (isAdded && _binding != null) {
+                    binding.heroViewPager.isVisible = false
+                }
+            }
     }
 
     // ---------------------------
@@ -292,12 +297,13 @@ class MenuFragment : Fragment() {
 
         // Initialize Badge if null
         if (cartBadge == null) {
-            cartBadge = BadgeDrawable.create(requireContext()).apply {
+            val badge = BadgeDrawable.create(requireContext()).apply {
                 badgeGravity = BadgeDrawable.TOP_END
                 backgroundColor = ContextCompat.getColor(requireContext(), R.color.red)
                 isVisible = true
             }
-            BadgeUtils.attachBadgeDrawable(cartBadge!!, binding.viewCartButton)
+            cartBadge = badge
+            BadgeUtils.attachBadgeDrawable(badge, binding.viewCartButton)
         }
 
         cartBadge?.number = count

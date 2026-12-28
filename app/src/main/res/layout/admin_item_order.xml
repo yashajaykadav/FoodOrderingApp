@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/orderCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginHorizontal="4dp"
     android:layout_marginBottom="12dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="4dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="2dp"
+    app:strokeColor="@color/card_stroke_subtle"
+    app:strokeWidth="1dp"
     app:cardUseCompatPadding="true">
 
     <LinearLayout
@@ -28,20 +31,21 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:textStyle="bold"
-                android:textColor="@color/black"
-                android:textSize="16sp"/>
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"/>
 
             <TextView
                 android:id="@+id/textOrderStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="4dp"
                 android:textStyle="bold"
-                android:textSize="14sp"
+                android:textSize="12sp"
                 android:background="@drawable/status_background"
                 android:minWidth="80dp"
                 android:gravity="center"/>
@@ -52,41 +56,44 @@
             android:id="@+id/textUserName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:textSize="15sp"
+            android:textStyle="bold"
             android:textColor="@color/text_primary"/>
 
         <TextView
             android:id="@+id/textShopName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="15sp"
+            android:layout_marginTop="3dp"
+            android:textSize="14sp"
             android:textColor="@color/text_primary"/>
 
         <TextView
             android:id="@+id/textUserAddress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="15sp"
-            android:textColor="@color/text_primary"/>
+            android:layout_marginTop="3dp"
+            android:textSize="13sp"
+            android:lineSpacingExtra="2dp"
+            android:textColor="@color/text_secondary"/>
 
         <TextView
             android:id="@+id/textContact"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="15sp"
-            android:textColor="@color/text_primary"/>
+            android:layout_marginTop="3dp"
+            android:textSize="13sp"
+            android:textColor="@color/text_secondary"
+            android:autoLink="phone"/>
 
         <TextView
             android:id="@+id/textOrderDate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="15sp"
-            android:textColor="@color/text_primary"/>
+            android:layout_marginTop="3dp"
+            android:textSize="12sp"
+            android:textColor="@color/text_secondary"/>
 
         <!-- Table Header Row -->
         <LinearLayout
@@ -95,7 +102,8 @@
             android:layout_marginTop="12dp"
             android:background="@drawable/table_header_background"
             android:orientation="horizontal"
-            android:padding="8dp">
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="8dp">
 
             <TextView
                 android:layout_width="0dp"
@@ -104,7 +112,7 @@
                 android:text="Item"
                 android:textColor="@color/white"
                 android:textStyle="bold"
-                android:textSize="14sp"/>
+                android:textSize="12sp"/>
 
             <TextView
                 android:layout_width="0dp"
@@ -114,7 +122,7 @@
                 android:textAlignment="textEnd"
                 android:textColor="@color/white"
                 android:textStyle="bold"
-                android:textSize="14sp"/>
+                android:textSize="12sp"/>
 
             <TextView
                 android:layout_width="0dp"
@@ -124,7 +132,7 @@
                 android:textAlignment="textEnd"
                 android:textColor="@color/white"
                 android:textStyle="bold"
-                android:textSize="14sp"/>
+                android:textSize="12sp"/>
 
             <TextView
                 android:layout_width="0dp"
@@ -134,7 +142,7 @@
                 android:textAlignment="textEnd"
                 android:textColor="@color/white"
                 android:textStyle="bold"
-                android:textSize="14sp"/>
+                android:textSize="12sp"/>
         </LinearLayout>
 
         <!-- Dynamic Food Item Rows -->
@@ -154,7 +162,7 @@
             android:textAlignment="textEnd"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="@color/black"/>
+            android:textColor="@color/text_primary"/>
 
         <!-- Rejection Reason -->
         <TextView
@@ -162,10 +170,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:textColor="@color/red"
-            android:textSize="14sp"
+            android:textColor="@color/status_rejected_text"
+            android:textSize="13sp"
+            android:lineSpacingExtra="2dp"
             android:background="@drawable/rejection_background"
-            android:padding="8dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
             android:visibility="gone"/>
 
         <!-- Action Buttons -->
@@ -173,7 +183,7 @@
             android:id="@+id/btnContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:orientation="horizontal"
             android:gravity="center">
 
@@ -182,35 +192,41 @@
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:layout_weight="1"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="6dp"
                 android:text="Accept"
+                android:textSize="12sp"
                 app:strokeColor="@color/green"
                 android:textColor="@color/green"
-                app:cornerRadius="8dp"/>
+                app:cornerRadius="10dp"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRejectOrder"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:layout_weight="1"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="6dp"
                 android:text="Reject"
+                android:textSize="12sp"
                 app:strokeColor="@color/red"
                 android:textColor="@color/red"
-                app:cornerRadius="8dp"/>
+                app:cornerRadius="10dp"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDeliverOrder"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:layout_weight="1"
                 android:text="Deliver"
+                android:textSize="12sp"
                 app:strokeColor="@color/blue"
                 android:textColor="@color/blue"
-                app:cornerRadius="8dp"/>
+                app:cornerRadius="10dp"/>
         </LinearLayout>
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

@@ -13,7 +13,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.foodordering.krishnafoods.R
@@ -105,14 +107,14 @@ class OrderDetailsFragment : Fragment(R.layout.fragment_order_details) {
             .setTitle("Update Order Status")
             .setView(dialogView)
             .setPositiveButton("Accept") { _, _ ->
-                currentOrder?.let { viewModel.updateOrderStatus(it.orderId, "Accepted", null) }
+                currentOrder?.let { viewModel.updateOrderStatus(it.orderId, "Accepted", null, it.userId) }
             }
             .setNegativeButton("Reject") { _, _ ->
                 val reason = etReason.text.toString()
                 if (reason.isBlank()) {
                     Toast.makeText(requireContext(), "Rejection reason required", Toast.LENGTH_SHORT).show()
                 } else {
-                    currentOrder?.let { viewModel.updateOrderStatus(it.orderId, "Rejected", reason) }
+                    currentOrder?.let { viewModel.updateOrderStatus(it.orderId, "Rejected", reason, it.userId) }
                 }
             }
             .setNeutralButton("Cancel", null)
@@ -121,26 +123,30 @@ class OrderDetailsFragment : Fragment(R.layout.fragment_order_details) {
 
     private fun observeViewModel() {
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.statusUpdateResult.collectLatest { result ->
-                result?.onSuccess { status ->
-                    Toast.makeText(requireContext(), "Status updated to $status", Toast.LENGTH_SHORT).show()
-                    binding.tvStatus.text = status
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.statusUpdateResult.collectLatest { result ->
+                        result?.onSuccess { status ->
+                            Toast.makeText(requireContext(), "Status updated to $status", Toast.LENGTH_SHORT).show()
+                            binding.tvStatus.text = status
 
-                    // Update visual color immediately
-                    binding.statusCard.setOrderStatusColor(status, binding.tvStatus)
+                            // Update visual color immediately
+                            binding.statusCard.setOrderStatusColor(status, binding.tvStatus)
 
-                    if (status == "Rejected" || status == "Delivered") {
-                        binding.btnUpdateStatus.visibility = View.GONE
+                            if (status == "Rejected" || status == "Delivered") {
+                                binding.btnUpdateStatus.visibility = View.GONE
+                            }
+                        }?.onFailure {
+                            Toast.makeText(requireContext(), "Update Failed: ${it.message}", Toast.LENGTH_SHORT).show()
+                        }
                     }
-                }?.onFailure {
-                    Toast.makeText(requireContext(), "Update Failed: ${it.message}", Toast.LENGTH_SHORT).show()
                 }
-            }
-        }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.isLoading.collectLatest { isLoading ->
-                binding.btnUpdateStatus.isEnabled = !isLoading
+                launch {
+                    viewModel.isLoading.collectLatest { isLoading ->
+                        binding.btnUpdateStatus.isEnabled = !isLoading
+                    }
+                }
             }
         }
     }
