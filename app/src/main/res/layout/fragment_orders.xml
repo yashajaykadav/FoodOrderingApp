@@ -2,34 +2,140 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface_page">
 
-    <!-- Header -->
-    <TextView
-        android:id="@+id/titleOrders"
+    <!-- Header Row: matches CartFragment rhythm -->
+    <LinearLayout
+        android:id="@+id/headerRow"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="20dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
         android:paddingTop="16dp"
-        android:paddingBottom="10dp"
-        android:text="@string/order_history"
-        android:textColor="@color/text_primary"
-        android:textSize="22sp"
-        android:textStyle="bold"
+        android:paddingBottom="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
 
-    <View
-        android:id="@+id/headerDivider"
+        <TextView
+            android:id="@+id/titleOrders"
+            style="@style/Kf.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-black"
+            android:text="@string/order_history"
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/ordersCountPill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_meta_pill"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:text="22 orders"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <!-- Status Filter Chips -->
+    <HorizontalScrollView
+        android:id="@+id/scrollOrderChips"
         android:layout_width="0dp"
-        android:layout_height="1dp"
-        android:background="@color/divider_subtle"
-        app:layout_constraintTop_toBottomOf="@id/titleOrders"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="8dp"
+        android:scrollbars="none"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/headerRow"
+        tools:visibility="visible">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupOrderFilter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipOrdersAll"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="36dp"
+                android:text="@string/category_all"
+                android:textColor="@color/kf_chip_text"
+                android:textSize="12sp"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/kf_chip_bg"
+                app:chipCornerRadius="20dp"
+                app:chipStrokeColor="@color/divider_subtle"
+                app:chipStrokeWidth="1dp"
+                app:ensureMinTouchTargetSize="false" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipOrdersActive"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="36dp"
+                android:text="@string/order_filter_active"
+                android:textColor="@color/kf_chip_text"
+                android:textSize="12sp"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/kf_chip_bg"
+                app:chipCornerRadius="20dp"
+                app:chipStrokeColor="@color/divider_subtle"
+                app:chipStrokeWidth="1dp"
+                app:ensureMinTouchTargetSize="false" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipOrdersDelivered"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="36dp"
+                android:text="@string/delivered"
+                android:textColor="@color/kf_chip_text"
+                android:textSize="12sp"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/kf_chip_bg"
+                app:chipCornerRadius="20dp"
+                app:chipStrokeColor="@color/divider_subtle"
+                app:chipStrokeWidth="1dp"
+                app:ensureMinTouchTargetSize="false" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipOrdersCancelled"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="36dp"
+                android:text="@string/order_filter_cancelled"
+                android:textColor="@color/kf_chip_text"
+                android:textSize="12sp"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/kf_chip_bg"
+                app:chipCornerRadius="20dp"
+                app:chipStrokeColor="@color/divider_subtle"
+                app:chipStrokeWidth="1dp"
+                app:ensureMinTouchTargetSize="false" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
 
     <!-- Loading State -->
     <LinearLayout
@@ -39,17 +145,18 @@
         android:gravity="center"
         android:orientation="vertical"
         android:padding="32dp"
+        android:paddingBottom="96dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headerDivider">
+        app:layout_constraintTop_toBottomOf="@id/scrollOrderChips">
 
         <ProgressBar
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:indeterminateTint="@color/brand_primary"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="16dp"
+            android:indeterminateTint="@color/brand_primary" />
 
         <TextView
             style="@style/Kf.Body"
@@ -59,26 +166,28 @@
             android:textColor="@color/text_secondary" />
     </LinearLayout>
 
-    <!-- Empty State -->
+    <!-- Empty / Error State -->
     <LinearLayout
         android:id="@+id/emptyState"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="32dp"
+        android:paddingHorizontal="32dp"
+        android:paddingBottom="96dp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headerDivider">
+        app:layout_constraintTop_toBottomOf="@id/scrollOrderChips"
+        tools:visibility="gone">
 
         <ImageView
             android:id="@+id/emptyIcon"
             android:layout_width="112dp"
             android:layout_height="112dp"
-            android:alpha="0.85"
             android:layout_marginBottom="16dp"
+            android:alpha="0.85"
             android:contentDescription="@string/empty_orders_description"
             android:src="@drawable/ic_empty_orders" />
 
@@ -100,14 +209,15 @@
             android:textAlignment="center"
             android:textColor="@color/text_secondary" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAction"
             style="@style/Kf.Button.Primary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:paddingHorizontal="28dp"
-            android:text="@string/start_shopping" />
+            android:text="@string/start_shopping"
+            app:cornerRadius="24dp" />
     </LinearLayout>
 
     <!-- Content -->
@@ -119,15 +229,17 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headerDivider">
+        app:layout_constraintTop_toBottomOf="@id/scrollOrderChips"
+        tools:visibility="visible">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerViewOrders"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingTop="8dp"
-            android:paddingBottom="24dp"
-            android:overScrollMode="never" />
+            android:overScrollMode="never"
+            android:paddingTop="4dp"
+            android:paddingBottom="104dp"
+            tools:listitem="@layout/user_item_order" />
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

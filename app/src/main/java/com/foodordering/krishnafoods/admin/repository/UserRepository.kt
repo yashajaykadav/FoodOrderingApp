@@ -34,6 +34,9 @@ class UserRepository {
     }
 
     suspend fun updateUserRole(userId: String, newRole: String) {
+        if (newRole != "admin" && newRole != "user") {
+            throw IllegalArgumentException("Invalid role")
+        }
         db.collection("users").document(userId).update("role", newRole).await()
     }
 

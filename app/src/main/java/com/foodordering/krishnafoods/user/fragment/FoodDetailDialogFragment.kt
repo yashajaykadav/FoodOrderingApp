@@ -96,7 +96,8 @@ class FoodDetailDialogFragment : DialogFragment() {
         dialog?.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
             val maxWidth = (resources.displayMetrics.widthPixels * 0.92f).toInt()
-            setLayout(maxWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
+            val maxHeight = (resources.displayMetrics.heightPixels * 0.88f).toInt()
+            setLayout(maxWidth, maxHeight)
         }
     }
 

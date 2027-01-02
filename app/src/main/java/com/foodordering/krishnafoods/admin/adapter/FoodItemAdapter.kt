@@ -27,7 +27,18 @@ class FoodItemAdapter(
     override fun onBindViewHolder(holder: FoodViewHolder, position: Int) {
         val item = getItem(position)
         holder.bind(item)
-        holder.itemView.setOnClickListener { onItemClick(item) }
+        holder.itemView.setOnClickListener { view ->
+            view.animate()
+                .scaleX(0.985f)
+                .scaleY(0.985f)
+                .setDuration(65)
+                .withEndAction {
+                    view.animate().scaleX(1f).scaleY(1f).setDuration(100).withEndAction {
+                        onItemClick(item)
+                    }.start()
+                }
+                .start()
+        }
     }
 
     class FoodViewHolder(private val binding: AdminItemOptionBinding) :

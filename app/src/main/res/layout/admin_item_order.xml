@@ -2,231 +2,439 @@
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/orderCard"
+    style="@style/Kf.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="4dp"
-    android:layout_marginBottom="12dp"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginBottom="10dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardBackgroundColor="@color/surface_card"
     app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
-    app:strokeColor="@color/card_stroke_subtle"
-    app:strokeWidth="1dp"
-    app:cardUseCompatPadding="true">
+    app:cardElevation="1dp"
+    app:cardUseCompatPadding="false"
+    app:strokeColor="@color/divider_subtle"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="14dp">
 
-        <!-- Order ID and Status -->
+        <!-- Header Row: #ID (copyable) + Relative Time + Status Pill -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/textOrderId"
+            <LinearLayout
+                android:id="@+id/orderIdContainer"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:textStyle="bold"
-                android:textColor="@color/text_primary"
-                android:textSize="15sp"/>
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/textOrderStatus"
+                <TextView
+                    android:id="@+id/textOrderId"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-black"
+                    android:maxLines="1"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    tools:text="#A1B2C3" />
+
+                <TextView
+                    android:id="@+id/textTimeDot"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="5dp"
+                    android:text="·"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/textOrderDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    tools:text="12m ago" />
+            </LinearLayout>
+
+            <!-- Modern Status Pill with Dot -->
+            <LinearLayout
+                android:id="@+id/statusPillContainer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="4dp"
-                android:textStyle="bold"
-                android:textSize="12sp"
-                android:background="@drawable/status_background"
-                android:minWidth="80dp"
-                android:gravity="center"/>
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_status_pill"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp">
+
+                <View
+                    android:id="@+id/statusDot"
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/bg_status_dot" />
+
+                <TextView
+                    android:id="@+id/textOrderStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:textSize="11sp"
+                    tools:text="Pending" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- User and Shop Info -->
-        <TextView
-            android:id="@+id/textUserName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"/>
-
-        <TextView
-            android:id="@+id/textShopName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:textSize="14sp"
-            android:textColor="@color/text_primary"/>
-
-        <TextView
-            android:id="@+id/textUserAddress"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:textSize="13sp"
-            android:lineSpacingExtra="2dp"
-            android:textColor="@color/text_secondary"/>
-
-        <TextView
-            android:id="@+id/textContact"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:textSize="13sp"
-            android:textColor="@color/text_secondary"
-            android:autoLink="phone"/>
-
-        <TextView
-            android:id="@+id/textOrderDate"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:textSize="12sp"
-            android:textColor="@color/text_secondary"/>
-
-        <!-- Table Header Row -->
+        <!-- Shop & Customer Identity + Total Amount -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/table_header_background"
-            android:orientation="horizontal"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="8dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="3"
-                android:text="Item"
-                android:textColor="@color/white"
-                android:textStyle="bold"
-                android:textSize="12sp"/>
+                android:id="@+id/shopAvatar"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_shop_avatar"
+                android:fontFamily="sans-serif-black"
+                android:gravity="center"
+                android:textColor="@color/brand_primary"
+                android:textSize="13sp"
+                tools:text="SK" />
 
-            <TextView
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:text="Qty"
-                android:textAlignment="textEnd"
-                android:textColor="@color/white"
-                android:textStyle="bold"
-                android:textSize="12sp"/>
+                android:orientation="vertical">
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.5"
-                android:text="Weight"
-                android:textAlignment="textEnd"
-                android:textColor="@color/white"
-                android:textStyle="bold"
-                android:textSize="12sp"/>
+                <TextView
+                    android:id="@+id/textShopName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-black"
+                    android:maxLines="1"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    tools:text="Shree Sai Kirana" />
 
-            <TextView
-                android:layout_width="0dp"
+                <TextView
+                    android:id="@+id/textUserName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    tools:text="Rajesh Patil · 9876543210" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1.5"
-                android:text="Total"
-                android:textAlignment="textEnd"
-                android:textColor="@color/white"
-                android:textStyle="bold"
-                android:textSize="12sp"/>
+                android:gravity="end"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textTotalAmount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-black"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp"
+                    tools:text="₹1,250" />
+
+                <TextView
+                    android:id="@+id/textItemCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    tools:text="6 items" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- Dynamic Food Item Rows -->
+        <!-- Delivery Address Preview -->
         <LinearLayout
-            android:id="@+id/itemsTableContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/table_background"/>
-
-        <!-- Total Amount -->
-        <TextView
-            android:id="@+id/textTotalAmount"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textAlignment="textEnd"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"/>
-
-        <!-- Rejection Reason -->
-        <TextView
-            android:id="@+id/textRejectionReason"
+            android:id="@+id/addressRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:textColor="@color/status_rejected_text"
-            android:textSize="13sp"
-            android:lineSpacingExtra="2dp"
-            android:background="@drawable/rejection_background"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="8dp"
-            android:visibility="gone"/>
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <!-- Action Buttons -->
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_location_24"
+                app:tint="@color/text_secondary" />
+
+            <TextView
+                android:id="@+id/textUserAddress"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                tools:text="Main Road, Near Bus Stand, Vita, Sangli" />
+        </LinearLayout>
+
+        <!-- Clean Inner Items Container -->
         <LinearLayout
-            android:id="@+id/btnContainer"
+            android:id="@+id/itemsBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_order_items_box"
+            android:orientation="vertical"
+            android:paddingVertical="3dp">
+
+            <LinearLayout
+                android:id="@+id/itemsTableContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/textMoreItems"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingTop="4dp"
+                android:paddingBottom="6dp"
+                android:textColor="@color/brand_primary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="+2 more items · Tap to view all"
+                tools:visibility="visible" />
+        </LinearLayout>
+
+        <!-- Rejection Reason Banner -->
+        <LinearLayout
+            android:id="@+id/rejectionBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/rejection_background"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:gravity="center">
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="8dp"
+            android:visibility="gone"
+            tools:visibility="gone">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAcceptOrder"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_cancel"
+                app:tint="@color/status_rejected_text" />
+
+            <TextView
+                android:id="@+id/textRejectionReason"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:text="Accept"
+                android:fontFamily="sans-serif-medium"
+                android:lineSpacingExtra="1dp"
+                android:textColor="@color/status_rejected_text"
                 android:textSize="12sp"
-                app:strokeColor="@color/green"
-                android:textColor="@color/green"
-                app:cornerRadius="10dp"/>
+                tools:text="Reason: Out of stock" />
+        </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRejectOrder"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:text="Reject"
-                android:textSize="12sp"
-                app:strokeColor="@color/red"
-                android:textColor="@color/red"
-                app:cornerRadius="10dp"/>
+        <!-- Footer: Quick Utility Icons (Left) + Primary Status CTAs (Right) -->
+        <LinearLayout
+            android:id="@+id/footerRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDeliverOrder"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            <!-- Quick Call Button -->
+            <ImageButton
+                android:id="@+id/btnCall"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_action_chip"
+                android:contentDescription="@string/call_customer"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_call_24"
+                app:tint="@color/text_primary" />
+
+            <!-- Quick Maps Button -->
+            <ImageButton
+                android:id="@+id/btnMaps"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_action_chip"
+                android:contentDescription="@string/open_maps"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_location_24"
+                app:tint="@color/text_primary" />
+
+            <!-- Quick Share Button -->
+            <ImageButton
+                android:id="@+id/btnShare"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_action_chip"
+                android:contentDescription="@string/share_order"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_share_24"
+                app:tint="@color/text_primary" />
+
+            <View
                 android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <!-- Progress indicator while updating status -->
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/orderActionProgress"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:layout_weight="1"
-                android:text="Deliver"
-                android:textSize="12sp"
-                app:strokeColor="@color/blue"
-                android:textColor="@color/blue"
-                app:cornerRadius="10dp"/>
+                android:layout_marginEnd="10dp"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorColor="@color/brand_primary"
+                app:indicatorSize="20dp"
+                app:trackThickness="2.5dp" />
+
+            <!-- Action Buttons Container -->
+            <LinearLayout
+                android:id="@+id/btnContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRejectOrder"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="8dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="38dp"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/action_reject"
+                    android:textAllCaps="false"
+                    android:textColor="@color/status_rejected_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="19dp"
+                    app:strokeColor="@color/status_rejected_text"
+                    app:strokeWidth="1dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAcceptOrder"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="38dp"
+                    android:paddingHorizontal="16dp"
+                    android:text="@string/action_accept"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/green"
+                    app:cornerRadius="19dp"
+                    app:icon="@drawable/ic_check_24"
+                    app:iconPadding="4dp"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/white" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDeliverOrder"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="38dp"
+                    android:paddingHorizontal="16dp"
+                    android:text="@string/action_mark_delivered_full"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/blue"
+                    app:cornerRadius="19dp"
+                    app:icon="@drawable/ic_check_24"
+                    app:iconPadding="4dp"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/white" />
+            </LinearLayout>
+
+            <!-- Details affordance for Delivered / Rejected orders -->
+            <LinearLayout
+                android:id="@+id/viewDetailsPill"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_action_chip"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="8dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/view_details"
+                    android:textColor="@color/brand_primary"
+                    android:textSize="12sp" />
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right_24"
+                    app:tint="@color/brand_primary" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

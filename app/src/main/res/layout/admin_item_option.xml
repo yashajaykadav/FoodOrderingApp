@@ -5,26 +5,30 @@
     android:id="@+id/cardView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="16dp"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginVertical="8dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="8dp"
-    app:rippleColor="?attr/colorAccent"
-    app:strokeColor="?attr/colorAccent"
-    app:strokeWidth="1dp">
+    app:cardCornerRadius="@dimen/radius_lg"
+    app:cardElevation="@dimen/card_elevation_raised"
+    app:rippleColor="@color/brand_primary_soft"
+    app:strokeColor="@color/card_stroke_subtle"
+    app:strokeWidth="@dimen/stroke_hairline">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:background="@drawable/gradient_neutral">
+        android:padding="12dp"
+        android:background="@color/surface_card">
 
-        <!-- Item Image with Gradient Overlay -->
+        <!-- Item Image with rounded corners -->
         <ImageView
             android:id="@+id/ivFoodImage"
-            android:layout_width="100dp"
-            android:layout_height="100dp"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:background="@drawable/bg_image_rounded"
+            android:outlineProvider="background"
+            android:clipToOutline="true"
             android:contentDescription="@string/food_image"
             android:scaleType="centerCrop"
             android:transitionName="item_image"
@@ -36,10 +40,10 @@
             android:id="@+id/tvFoodName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="2dp"
             android:text="@string/food_name"
-            android:textSize="18sp"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:textColor="@color/colorTextPrimary"
             android:ellipsize="end"
@@ -54,7 +58,7 @@
             android:id="@+id/priceContainer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="12dp"
             android:layout_marginTop="4dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
@@ -78,7 +82,7 @@
                 android:layout_marginStart="8dp"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorAccent"/>
+                android:textColor="@color/price_accent"/>
         </LinearLayout>
 
         <!-- Category Chip -->
@@ -86,17 +90,15 @@
             android:id="@+id/tvFoodCategory"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="6dp"
             android:text="@string/food_category"
             android:textSize="12sp"
-            android:textColor="@color/colorTextPrimary"
-            app:chipBackgroundColor="@color/white"
-            app:chipCornerRadius="12dp"
+            android:textColor="@color/brand_primary"
+            app:chipBackgroundColor="@color/brand_primary_soft"
+            app:chipCornerRadius="8dp"
             app:chipIcon="@drawable/ic_category"
-            app:chipIconTint="@android:color/white"
-            app:chipStrokeColor="?attr/colorAccent"
-            app:chipStrokeWidth="1dp"
+            app:chipIconTint="@color/brand_primary"
             app:layout_constraintTop_toBottomOf="@id/priceContainer"
             app:layout_constraintStart_toEndOf="@id/ivFoodImage" />
 
@@ -106,7 +108,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:text="@string/food_weight"
             android:textSize="12sp"
             android:textColor="@color/text_primary"

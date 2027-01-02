@@ -22,7 +22,8 @@
     </queries>
 
     <application
-        android:allowBackup="true"
+        android:name=".core.util.KrishnaFoodsApplication"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/logos"
@@ -36,23 +37,35 @@
         <!-- Admin Activities -->
         <activity
             android:name=".admin.activity.ManageAdvertisementActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.admin" />
         <activity
             android:name=".admin.activity.AdminEnquiryActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.admin" />
         <activity
             android:name=".admin.activity.AdminSettingsActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.admin" />
         <activity
             android:name=".admin.activity.OrdersActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.admin" />
         <activity
             android:name=".admin.activity.ManageItemsActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.admin" />
 
         <activity
             android:name=".admin.activity.DeliveredOrdersActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.admin" />
 
         <!-- Firebase Messaging -->
         <service
@@ -65,27 +78,39 @@
 
         <activity
             android:name=".admin.activity.AdminMainActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.admin" />
 
         <!-- User Activities -->
         <activity
             android:name=".user.activity.EditProfileActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.user" />
         <activity
             android:name=".user.activity.UserEnquiryActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.user"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".admin.activity.AddItemActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.admin" />
         <activity
             android:name=".user.activity.FeedbackActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.user" />
 
         <!-- Login Launcher Activity -->
         <activity
             android:name=".user.activity.LoginActivity"
             android:exported="true"
-            android:theme="@style/Theme.KrishnaFoods.login">
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.signin">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -95,24 +120,32 @@
         <activity
             android:name=".user.activity.MainActivity"
             android:exported="false"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.KrishnaFoods.user" />
         <activity
             android:name=".user.activity.ProfileActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.user" />
         <activity
             android:name=".user.activity.OrderSuccessActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.KrishnaFoods.user" />
         <activity
             android:name=".user.activity.OrderConfirmationActivity"
             android:exported="false"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.KrishnaFoods.user" />
         <activity
             android:name=".user.activity.ProfileSetupActivity"
             android:exported="false"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.KrishnaFoods.login" />
         <activity
             android:name=".user.activity.AboutActivity"
             android:exported="false"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.KrishnaFoods.user" />
 
         <!-- FileProvider -->

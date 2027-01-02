@@ -5,11 +5,17 @@
 
 package com.foodordering.krishnafoods.user.adapter
 
+import android.content.Context
 import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -17,87 +23,196 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
 import com.foodordering.krishnafoods.R
 import com.foodordering.krishnafoods.databinding.UserItemFoodBinding
+import com.foodordering.krishnafoods.databinding.UserItemFoodListBinding
 import com.foodordering.krishnafoods.user.viewmodel.FoodItem
 
 class FoodAdapter(
     private var foodList: MutableList<FoodItem>,
     private val onItemClick: (FoodItem) -> Unit,
-    private val onQuickAddClick: (FoodItem) -> Unit = onItemClick
-) : RecyclerView.Adapter<FoodAdapter.FoodViewHolder>() {
+    private val onAddClick: (FoodItem) -> Unit,
+    private val onQuantityChange: (FoodItem, Int) -> Unit
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    inner class FoodViewHolder(val binding: UserItemFoodBinding) :
-        RecyclerView.ViewHolder(binding.root)
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FoodViewHolder {
-        val binding = UserItemFoodBinding.inflate(
-            LayoutInflater.from(parent.context), parent, false
-        )
-        return FoodViewHolder(binding)
+    companion object {
+        const val VIEW_TYPE_GRID = 0
+        const val VIEW_TYPE_LIST = 1
     }
 
-    override fun onBindViewHolder(holder: FoodViewHolder, position: Int) {
-        val foodItem = foodList[position]
-        val context = holder.itemView.context
+    private var isGridMode: Boolean = true
+    private var cartQuantities: Map<String, Int> = emptyMap()
 
-        with(holder.binding) {
-            foodName.text = foodItem.name.trim().replace(Regex("\\s+"), " ")
+    inner class GridViewHolder(val binding: UserItemFoodBinding) :
+        RecyclerView.ViewHolder(binding.root)
 
-            foodCategory.text = foodItem.category.trim()
-            foodCategory.visibility = if (foodItem.category.isBlank()) View.GONE else View.VISIBLE
+    inner class ListViewHolder(val binding: UserItemFoodListBinding) :
+        RecyclerView.ViewHolder(binding.root)
 
-            foodWeight.text = formatWeight(foodItem.weight)
-            foodWeight.visibility = if (foodItem.weight.isBlank()) View.GONE else View.VISIBLE
+    override fun getItemViewType(position: Int): Int =
+        if (isGridMode) VIEW_TYPE_GRID else VIEW_TYPE_LIST
 
-            // Pricing and discount badge
-            if (foodItem.hasValidOffer) {
-                val pct = foodItem.discountPercent
-                if (pct > 0) {
-                    discountBadge.text = context.getString(R.string.discount_format, pct)
-                    discountBadge.visibility = View.VISIBLE
-                } else {
-                    discountBadge.visibility = View.GONE
-                }
-
-                foodOriginalPrice.apply {
-                    text = context.getString(R.string.price_format, foodItem.originalPrice)
-                    paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-                    visibility = View.VISIBLE
-                }
-                foodOfferPrice.apply {
-                    text = context.getString(R.string.price_format, foodItem.offerPrice)
-                    setTextColor(ContextCompat.getColor(context, R.color.price_accent))
-                }
-            } else {
-                discountBadge.visibility = View.GONE
-                foodOriginalPrice.apply {
-                    paintFlags = paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
-                    visibility = View.GONE
-                }
-                foodOfferPrice.apply {
-                    text = context.getString(R.string.price_format, foodItem.originalPrice)
-                    setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-                }
-            }
-
-            // Image loading
-            Glide.with(context)
-                .load(foodItem.imageUrl.ifBlank { R.drawable.default_img })
-                .apply(
-                    RequestOptions()
-                        .placeholder(R.drawable.default_img)
-                        .error(R.drawable.default_img)
-                        .centerCrop()
-                        .diskCacheStrategy(DiskCacheStrategy.ALL)
-                )
-                .into(foodImage)
-
-            quickAddButton.contentDescription = context.getString(R.string.quick_add_desc, foodItem.name)
-            quickAddButton.setOnClickListener { onQuickAddClick(foodItem) }
-            root.setOnClickListener { onItemClick(foodItem) }
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        return if (viewType == VIEW_TYPE_GRID) {
+            GridViewHolder(UserItemFoodBinding.inflate(inflater, parent, false))
+        } else {
+            ListViewHolder(UserItemFoodListBinding.inflate(inflater, parent, false))
         }
     }
 
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val item = foodList[position]
+        val qty = cartQuantities[item.id] ?: 0
+        val context = holder.itemView.context
+
+        when (holder) {
+            is GridViewHolder -> with(holder.binding) {
+                bindShared(
+                    context = context,
+                    item = item,
+                    qty = qty,
+                    image = foodImage,
+                    name = foodName,
+                    category = foodCategory,
+                    weight = foodWeight,
+                    discountBadge = discountBadge,
+                    offerPrice = foodOfferPrice,
+                    originalPrice = foodOriginalPrice,
+                    btnAdd = btnAdd,
+                    stepperContainer = stepperContainer,
+                    btnMinus = btnMinus,
+                    btnPlus = btnPlus,
+                    tvQuantity = tvQuantity,
+                    rootView = root
+                )
+            }
+            is ListViewHolder -> with(holder.binding) {
+                bindShared(
+                    context = context,
+                    item = item,
+                    qty = qty,
+                    image = foodImage,
+                    name = foodName,
+                    category = foodCategory,
+                    weight = foodWeight,
+                    discountBadge = discountBadge,
+                    offerPrice = foodOfferPrice,
+                    originalPrice = foodOriginalPrice,
+                    btnAdd = btnAdd,
+                    stepperContainer = stepperContainer,
+                    btnMinus = btnMinus,
+                    btnPlus = btnPlus,
+                    tvQuantity = tvQuantity,
+                    rootView = root
+                )
+            }
+        }
+    }
+
+    private fun bindShared(
+        context: Context,
+        item: FoodItem,
+        qty: Int,
+        image: ImageView,
+        name: TextView,
+        category: TextView,
+        weight: TextView,
+        discountBadge: TextView,
+        offerPrice: TextView,
+        originalPrice: TextView,
+        btnAdd: TextView,
+        stepperContainer: LinearLayout,
+        btnMinus: ImageButton,
+        btnPlus: ImageButton,
+        tvQuantity: TextView,
+        rootView: View
+    ) {
+        name.text = item.name.trim().replace(Regex("\\s+"), " ")
+
+        val categoryText = item.category.trim()
+        category.text = categoryText
+        category.isVisible = categoryText.isNotEmpty()
+
+        val formattedWeight = formatWeight(item.weight)
+        weight.text = formattedWeight
+        weight.isVisible = formattedWeight.isNotEmpty()
+
+        if (item.hasValidOffer) {
+            val pct = item.discountPercent
+            if (pct > 0) {
+                discountBadge.text = context.getString(R.string.discount_format, pct)
+                discountBadge.isVisible = true
+            } else {
+                discountBadge.isVisible = false
+            }
+
+            originalPrice.apply {
+                text = context.getString(R.string.price_format, item.originalPrice)
+                paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                isVisible = true
+            }
+            offerPrice.apply {
+                text = context.getString(R.string.price_format, item.offerPrice)
+                setTextColor(ContextCompat.getColor(context, R.color.price_accent))
+            }
+        } else {
+            discountBadge.isVisible = false
+            originalPrice.apply {
+                paintFlags = paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                isVisible = false
+            }
+            offerPrice.apply {
+                text = context.getString(R.string.price_format, item.originalPrice)
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+            }
+        }
+
+        Glide.with(context)
+            .load(item.imageUrl.ifBlank { R.drawable.default_img })
+            .apply(
+                RequestOptions()
+                    .placeholder(R.drawable.default_img)
+                    .error(R.drawable.default_img)
+                    .centerCrop()
+                    .diskCacheStrategy(DiskCacheStrategy.ALL)
+            )
+            .into(image)
+
+        // Blinkit / Zepto style ADD <-> stepper toggle
+        if (qty > 0) {
+            btnAdd.isVisible = false
+            stepperContainer.isVisible = true
+            tvQuantity.text = qty.toString()
+        } else {
+            btnAdd.isVisible = true
+            stepperContainer.isVisible = false
+        }
+
+        btnAdd.contentDescription = context.getString(R.string.quick_add_desc, item.name)
+        btnAdd.setOnClickListener { onAddClick(item) }
+        btnMinus.setOnClickListener { onQuantityChange(item, qty - 1) }
+        btnPlus.setOnClickListener { onQuantityChange(item, qty + 1) }
+        rootView.setOnClickListener { onItemClick(item) }
+    }
+
     override fun getItemCount(): Int = foodList.size
+
+    fun setGridMode(grid: Boolean) {
+        if (isGridMode != grid) {
+            isGridMode = grid
+            notifyDataSetChanged()
+        }
+    }
+
+    fun updateCartQuantities(newMap: Map<String, Int>) {
+        if (cartQuantities == newMap) return
+        val oldMap = cartQuantities
+        cartQuantities = newMap
+        foodList.forEachIndexed { index, item ->
+            if (oldMap[item.id] != newMap[item.id]) {
+                notifyItemChanged(index)
+            }
+        }
+    }
 
     private fun formatWeight(rawWeight: String): String {
         val value = rawWeight.trim().replace(Regex("\\s+"), " ")

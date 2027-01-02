@@ -2,110 +2,170 @@
 // Email: yashkadav52@gmail.com
 package com.foodordering.krishnafoods.user.adapter
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.foodordering.krishnafoods.R
-import com.foodordering.krishnafoods.databinding.ItemFoodRowBinding
+import com.foodordering.krishnafoods.admin.util.formatRelativeOrderTime
+import com.foodordering.krishnafoods.admin.util.formatRupees
+import com.foodordering.krishnafoods.admin.util.loadUrl
+import com.foodordering.krishnafoods.admin.util.resolveOrderStatusColors
+import com.foodordering.krishnafoods.databinding.AdminItemOrderProductBinding
 import com.foodordering.krishnafoods.databinding.UserItemOrderBinding
+import com.foodordering.krishnafoods.user.util.computeUserOrderSummary
+import com.foodordering.krishnafoods.user.util.toParsedOrderLine
 import com.foodordering.krishnafoods.user.viewmodel.OrderItem
-import java.text.NumberFormat
-import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Locale
 
 class OrderAdapter(
     private var orders: List<OrderItem>,
     private val onCancelClick: (OrderItem) -> Unit,
+    private val onReorderClick: (OrderItem) -> Unit = {},
+    private val onItemClick: (OrderItem) -> Unit = {}
 ) : RecyclerView.Adapter<OrderAdapter.OrderViewHolder>() {
 
-    inner class OrderViewHolder(private val binding: UserItemOrderBinding) : RecyclerView.ViewHolder(binding.root) {
+    companion object {
+        private const val MAX_PREVIEW_ITEMS = 3
+    }
+
+    private var busyOrderIds: Set<String> = emptySet()
+
+    inner class OrderViewHolder(private val binding: UserItemOrderBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+
+        private val inflater: LayoutInflater = LayoutInflater.from(binding.root.context)
 
         fun bind(order: OrderItem) {
             val context = binding.root.context
+            val shortId = order.id.takeLast(6).uppercase(Locale.ROOT)
+            val isBusy = order.id in busyOrderIds
+            val summary = order.computeUserOrderSummary()
 
-            // Format date
-            val formattedDate = try {
-                val inputFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
-                val date = inputFormat.parse(order.orderDate)
-                val outputFormat = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
-                date?.let { outputFormat.format(it) } ?: order.orderDate
-            } catch (_: Exception) {
-                order.orderDate
-            }
+            binding.apply {
+                // Header: #ID + relative time + tinted status pill
+                orderIdText.text = context.getString(R.string.order_short_id_format, shortId)
+                orderDate.text = order.orderDate.formatRelativeOrderTime(context)
 
-            binding.orderDate.text = "Order Date: $formattedDate"
-            binding.totalAmount.text = "Total: ${formatCurrency(order.totalAmount)}"
-            binding.orderStatus.text = order.status
+                val (statusBgRes, statusTextRes) = resolveOrderStatusColors(order.status)
+                val statusBgColor = ContextCompat.getColor(context, statusBgRes)
+                val statusTextColor = ContextCompat.getColor(context, statusTextRes)
+                orderStatus.text = order.status
+                orderStatus.setTextColor(statusTextColor)
+                statusPill.backgroundTintList = ColorStateList.valueOf(statusBgColor)
+                statusDot.backgroundTintList = ColorStateList.valueOf(statusTextColor)
 
-            // Set status styling
-            when (order.status.lowercase(Locale.ROOT)) {
-                "pending" -> {
-                    binding.orderStatus.setBackgroundResource(R.drawable.bg_status_pending)
-                    binding.orderStatus.setTextColor(ContextCompat.getColor(context, R.color.white))
+                // Items preview (up to 3)
+                orderItemsContainer.removeAllViews()
+                if (order.items.isEmpty()) {
+                    val emptyView = TextView(context).apply {
+                        text = context.getString(R.string.no_items)
+                        setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+                        textSize = 12f
+                        setPadding(24, 16, 24, 16)
+                    }
+                    orderItemsContainer.addView(emptyView)
+                    textMoreItems.isVisible = false
+                } else {
+                    val previewItems = order.items.take(MAX_PREVIEW_ITEMS)
+                    previewItems.forEachIndexed { idx, raw ->
+                        val line = raw.toParsedOrderLine()
+                        val row = AdminItemOrderProductBinding.inflate(
+                            inflater, orderItemsContainer, true
+                        )
+                        val hasImage = line.imageUrl.isNotBlank()
+                        row.itemImage.isVisible = hasImage
+                        if (hasImage) row.itemImage.loadUrl(line.imageUrl)
+                        row.itemName.text = line.name
+                        row.itemWeight.isVisible = line.weight.isNotBlank()
+                        row.itemWeight.text = line.weight
+                        row.itemUnitCalc.text =
+                            context.getString(R.string.unit_price_each, line.effectiveUnitPrice)
+                        row.itemQtyBadge.text =
+                            context.getString(R.string.qty_multiplier_format, line.quantity)
+                        row.itemPrice.text = formatRupees(line.effectiveUnitPrice * line.quantity)
+
+                        if (idx < previewItems.lastIndex) {
+                            val divider = View(context).apply {
+                                layoutParams = ViewGroup.MarginLayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT, 1
+                                ).apply {
+                                    val h = (10 * context.resources.displayMetrics.density).toInt()
+                                    marginStart = h
+                                    marginEnd = h
+                                }
+                                setBackgroundColor(
+                                    ContextCompat.getColor(context, R.color.divider_subtle)
+                                )
+                            }
+                            orderItemsContainer.addView(divider)
+                        }
+                    }
+
+                    val remaining = order.items.size - previewItems.size
+                    textMoreItems.isVisible = remaining > 0
+                    if (remaining > 0) {
+                        textMoreItems.text = if (remaining == 1) {
+                            context.getString(R.string.more_items_single)
+                        } else {
+                            context.getString(R.string.more_items_format, remaining)
+                        }
+                    }
                 }
-                "accepted" -> {
-                    binding.orderStatus.setBackgroundResource(R.drawable.bg_status_accepted)
-                    binding.orderStatus.setTextColor(ContextCompat.getColor(context, R.color.white))
+
+                // Rejection reason banner
+                val isRejected = order.status.equals("Rejected", ignoreCase = true)
+                val hasReason = isRejected && !order.rejectionReason.isNullOrBlank()
+                rejectionBanner.isVisible = hasReason
+                if (hasReason) {
+                    rejectionReason.text =
+                        context.getString(R.string.reason_format, order.rejectionReason)
                 }
-                "delivered", "completed" -> {
-                    binding.orderStatus.setBackgroundResource(R.drawable.bg_status_delivered)
-                    binding.orderStatus.setTextColor(ContextCompat.getColor(context, R.color.white))
+
+                // Summary totals
+                totalAmount.text = formatRupees(summary.finalTotal)
+                itemCountText.text = context.resources.getQuantityString(
+                    R.plurals.cart_items_count,
+                    summary.totalUnits,
+                    summary.totalUnits
+                )
+                savingsBadge.isVisible = summary.discountTotal > 0
+                if (summary.discountTotal > 0) {
+                    savingsBadge.text =
+                        context.getString(R.string.order_saved_amount, summary.discountTotal)
                 }
-                "cancelled", "rejected" -> {
-                    binding.orderStatus.setBackgroundResource(R.drawable.bg_status_rejected)
-                    binding.orderStatus.setTextColor(ContextCompat.getColor(context, R.color.white))
+
+                // Contextual footer actions
+                val isPending = order.status.equals("Pending", ignoreCase = true)
+                val isAccepted = order.status.equals("Accepted", ignoreCase = true)
+
+                reorderProgress.isVisible = isBusy
+                btnCancelOrder.isVisible = isPending && !isBusy
+                btnViewDetails.isVisible = (isPending || isAccepted) && !isBusy
+                btnReorder.isVisible = (!isPending && !isAccepted) && !isBusy
+
+                btnCancelOrder.setOnClickListener {
+                    if (!isBusy) onCancelClick(order)
                 }
-                else -> {
-                    binding.orderStatus.setBackgroundResource(R.drawable.bg_status_pending)
-                    binding.orderStatus.setTextColor(ContextCompat.getColor(context, R.color.white))
+                btnReorder.setOnClickListener {
+                    if (!isBusy) onReorderClick(order)
                 }
+                btnViewDetails.setOnClickListener { onItemClick(order) }
+                itemsBox.setOnClickListener { onItemClick(order) }
+                root.setOnClickListener { onItemClick(order) }
             }
-
-            // Clear previous items (keep the header, assuming header is child index 0)
-            if (binding.orderItemsContainer.childCount > 1) {
-                binding.orderItemsContainer.removeViews(1, binding.orderItemsContainer.childCount - 1)
-            }
-
-            // Add order items dynamically
-            order.items.forEach { item ->
-                // Inflate the row using View Binding
-                val rowBinding = ItemFoodRowBinding.inflate(LayoutInflater.from(context), binding.orderItemsContainer, false)
-
-                val name = item["name"]?.toString() ?: "Unknown"
-                val quantity = item["quantity"]?.toString() ?: "1"
-                val weight = item["weight"]?.toString() ?: "N/A"
-                val price = item["offerPrice"]?.toString() ?: "0"
-
-                rowBinding.itemName.text = name
-                rowBinding.itemQuantity.text = quantity
-                rowBinding.itemWeight.text = weight
-                rowBinding.itemPrice.text = "₹$price"
-
-                // Add the bound view to the container
-                binding.orderItemsContainer.addView(rowBinding.root)
-            }
-
-            // Handle rejection reason
-            if (order.status.equals("Rejected", true)) {
-                binding.rejectionReason.text = "Reason: ${order.rejectionReason ?: "No reason provided"}"
-                binding.rejectionReason.visibility = View.VISIBLE
-            } else {
-                binding.rejectionReason.visibility = View.GONE
-            }
-
-            // Cancel button visibility
-            binding.btnCancelOrder.visibility =
-                if (order.status.equals("Pending", true)) View.VISIBLE else View.GONE
-
-            binding.btnCancelOrder.setOnClickListener { onCancelClick(order) }
         }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): OrderViewHolder {
-        val binding = UserItemOrderBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        val binding = UserItemOrderBinding.inflate(
+            LayoutInflater.from(parent.context), parent, false
+        )
         return OrderViewHolder(binding)
     }
 
@@ -119,24 +179,25 @@ class OrderAdapter(
         val diffCallback = object : DiffUtil.Callback() {
             override fun getOldListSize(): Int = orders.size
             override fun getNewListSize(): Int = newOrders.size
-            override fun areItemsTheSame(oldPos: Int, newPos: Int): Boolean {
-                return orders[oldPos].id == newOrders[newPos].id
-            }
-            override fun areContentsTheSame(oldPos: Int, newPos: Int): Boolean {
-                return orders[oldPos] == newOrders[newPos]
-            }
+            override fun areItemsTheSame(oldPos: Int, newPos: Int): Boolean =
+                orders[oldPos].id == newOrders[newPos].id
+
+            override fun areContentsTheSame(oldPos: Int, newPos: Int): Boolean =
+                orders[oldPos] == newOrders[newPos]
         }
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         orders = newOrders
         diffResult.dispatchUpdatesTo(this)
     }
 
-    private fun formatCurrency(amount: Int): String {
-        return try {
-            val format = NumberFormat.getCurrencyInstance(Locale("en", "IN"))
-            format.format(amount)
-        } catch (_: Exception) {
-            "₹$amount"
+    fun setBusyOrders(newBusyIds: Set<String>) {
+        if (busyOrderIds == newBusyIds) return
+        val changed = (busyOrderIds - newBusyIds) + (newBusyIds - busyOrderIds)
+        busyOrderIds = newBusyIds
+        orders.forEachIndexed { index, order ->
+            if (order.id in changed) {
+                notifyItemChanged(index)
+            }
         }
     }
 }

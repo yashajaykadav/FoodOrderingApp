@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.navigation.findNavController
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.RecyclerView.NO_POSITION
 import com.foodordering.krishnafoods.admin.model.AdminOption
 import com.foodordering.krishnafoods.databinding.ItemAdminOptionBinding
 
@@ -32,6 +33,15 @@ class AdminOptionAdapter(
             ivOptionIcon.contentDescription = option.title
 
             root.setOnClickListener { view ->
+                if (holder.bindingAdapterPosition == NO_POSITION) return@setOnClickListener
+                root.animate()
+                    .scaleX(0.97f)
+                    .scaleY(0.97f)
+                    .setDuration(70)
+                    .withEndAction {
+                        root.animate().scaleX(1f).scaleY(1f).setDuration(100).start()
+                    }
+                    .start()
                 try {
                     view.findNavController().navigate(option.destinationId)
                 } catch (e: Exception) {

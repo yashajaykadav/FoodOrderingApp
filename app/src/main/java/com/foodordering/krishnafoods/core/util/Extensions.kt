@@ -8,7 +8,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge // Requires androidx.activity:activity:1.8.0+
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.updatePadding
+import androidx.core.content.ContextCompat
+import com.foodordering.krishnafoods.R
 import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.Query
 import kotlinx.coroutines.CancellationException
@@ -18,6 +21,9 @@ import kotlinx.coroutines.tasks.await
 fun ComponentActivity.applyEdgeToEdge(rootView: View, toolbar: View? = null) {
     // 1. Enable Edge-to-Edge (Handles Status/Nav bar transparency automatically)
     this.enableEdgeToEdge()
+    this.window.statusBarColor = ContextCompat.getColor(this, R.color.brand_primary)
+    WindowInsetsControllerCompat(this.window, this.window.decorView)
+        .isAppearanceLightStatusBars = false
 
     // 2. Apply Padding to prevent content overlap
     ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->

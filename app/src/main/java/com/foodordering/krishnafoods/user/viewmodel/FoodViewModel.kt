@@ -5,6 +5,13 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.foodordering.krishnafoods.user.repository.FoodRepository
 
+enum class SortOption {
+    NAME_ASC,
+    PRICE_LOW_TO_HIGH,
+    PRICE_HIGH_TO_LOW,
+    BIGGEST_DISCOUNT
+}
+
 class FoodViewModel : ViewModel() {
     private val repository = FoodRepository()
 
@@ -22,6 +29,12 @@ class FoodViewModel : ViewModel() {
 
     private val _searchQuery = MutableLiveData("")
     val searchQuery: LiveData<String> get() = _searchQuery
+
+    private val _sortOption = MutableLiveData(SortOption.NAME_ASC)
+    val sortOption: LiveData<SortOption> get() = _sortOption
+
+    private val _isGridView = MutableLiveData(true)
+    val isGridView: LiveData<Boolean> get() = _isGridView
 
     fun startListeningToFoodItems() {
         repository.listenToFoodItems(
@@ -67,9 +80,24 @@ class FoodViewModel : ViewModel() {
         _searchQuery.value = query
     }
 
+    fun setSortOption(option: SortOption) {
+        _sortOption.value = option
+    }
+
+    fun toggleViewMode() {
+        _isGridView.value = !(_isGridView.value ?: true)
+    }
+
     fun clearFilters() {
         _selectedCategory.value = null
         _searchQuery.value = ""
+    }
+
+    fun getDealItems(limit: Int = 10): List<FoodItem> {
+        return _foodItems.value.orEmpty()
+            .filter { it.hasValidOffer && it.discountPercent > 0 }
+            .sortedByDescending { it.discountPercent }
+            .take(limit)
     }
 
     fun getFilteredItems(): List<FoodItem> {
@@ -77,13 +105,23 @@ class FoodViewModel : ViewModel() {
         val category = _selectedCategory.value
         val query = _searchQuery.value.orEmpty().trim().lowercase()
 
-        return allItems.filter { item ->
+        val filtered = allItems.filter { item ->
             val matchesCategory = category == null || normalizeCategory(item.category).equals(category, ignoreCase = true)
             val matchesQuery = query.isEmpty() ||
                 item.name.lowercase().contains(query) ||
                 item.category.lowercase().contains(query) ||
                 item.weight.lowercase().contains(query)
             matchesCategory && matchesQuery
+        }
+
+        return when (_sortOption.value ?: SortOption.NAME_ASC) {
+            SortOption.NAME_ASC -> filtered.sortedBy { it.name.lowercase() }
+            SortOption.PRICE_LOW_TO_HIGH -> filtered.sortedBy { it.effectivePrice }
+            SortOption.PRICE_HIGH_TO_LOW -> filtered.sortedByDescending { it.effectivePrice }
+            SortOption.BIGGEST_DISCOUNT -> filtered.sortedWith(
+                compareByDescending<FoodItem> { it.discountPercent }
+                    .thenBy { it.name.lowercase() }
+            )
         }
     }
 

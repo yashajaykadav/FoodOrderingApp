@@ -38,10 +38,10 @@ class OrderSummaryAdapter(private val cartItems: List<FoodItem>) :
 
         // Calculate Totals
         val totalOriginal = item.originalPrice * item.quantity
-        val totalOffer = item.offerPrice * item.quantity
+        val totalOffer = item.effectivePrice * item.quantity
 
         // Price Display Logic
-        if (item.offerPrice < item.originalPrice) {
+        if (item.hasValidOffer) {
             // Offer exists: Show original (struck) and offer (highlighted)
             binding.foodOriginalPrice.apply {
                 visibility = View.VISIBLE

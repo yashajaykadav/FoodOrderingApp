@@ -6,8 +6,9 @@
 package com.foodordering.krishnafoods.user.activity
 
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -17,8 +18,13 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.get
 import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.widget.ViewPager2
+import com.foodordering.krishnafoods.BuildConfig
 import com.foodordering.krishnafoods.R
+import com.foodordering.krishnafoods.databinding.NavHeaderBinding
 import com.foodordering.krishnafoods.databinding.UserActivityMainBinding
 import com.foodordering.krishnafoods.user.manager.CartManager
 import com.foodordering.krishnafoods.user.util.LoadingDialog
@@ -28,12 +34,14 @@ import com.foodordering.krishnafoods.user.util.loadUserAvatar
 import com.foodordering.krishnafoods.user.util.showLogoutDialog
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: UserActivityMainBinding
     private val auth by lazy { FirebaseAuth.getInstance() }
     private lateinit var loadingDialog: LoadingDialog
+    private lateinit var drawerHeaderBinding: NavHeaderBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,10 +52,12 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         loadingDialog = LoadingDialog(this)
+        drawerHeaderBinding = NavHeaderBinding.bind(binding.navigationView.getHeaderView(0))
         CartManager.loadCart(this)
 
         setupWindowInsets()
         setupUI()
+        observeCartBadge()
         handleNotificationIntent(intent)
     }
 
@@ -68,22 +78,32 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupWindowInsets() {
-        val fabParams = binding.fabEnquiry.layoutParams as ViewGroup.MarginLayoutParams
-        val initialFabMargin = fabParams.bottomMargin
+        val dockParams = binding.dockCard.layoutParams as ViewGroup.MarginLayoutParams
+        val initialDockMargin = dockParams.bottomMargin
+        val scrimParams = binding.bottomFadeScrim.layoutParams
+        val initialScrimHeight = scrimParams.height
+        val initialHeaderTop = drawerHeaderBinding.drawerHeaderRoot.paddingTop
+        val initialFooterBottom = binding.drawerFooter.paddingBottom
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.drawerLayout) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.appBarLayout.updatePadding(top = systemBars.top)
-            binding.bottomNavigationView.updatePadding(bottom = systemBars.bottom)
-            fabParams.bottomMargin = initialFabMargin + systemBars.bottom
-            binding.fabEnquiry.layoutParams = fabParams
+            dockParams.bottomMargin = initialDockMargin + systemBars.bottom
+            binding.dockCard.layoutParams = dockParams
+            scrimParams.height = initialScrimHeight + systemBars.bottom
+            binding.bottomFadeScrim.layoutParams = scrimParams
+            drawerHeaderBinding.drawerHeaderRoot.updatePadding(top = initialHeaderTop + systemBars.top)
+            binding.drawerFooter.updatePadding(bottom = initialFooterBottom + systemBars.bottom)
             insets
         }
     }
 
     private fun setupUI() {
-        binding.topAppBar.setNavigationOnClickListener {
+        binding.btnOpenDrawer.setOnClickListener {
             binding.drawerLayout.openDrawer(GravityCompat.START)
+        }
+        binding.addressContainer.setOnClickListener {
+            startActivity(Intent(this, EditProfileActivity::class.java))
         }
         binding.toolbarProfileImage.loadUserAvatar(auth.currentUser?.photoUrl?.toString())
         binding.toolbarProfileImage.setOnClickListener {
@@ -94,8 +114,24 @@ class MainActivity : AppCompatActivity() {
         setupDrawer()
         loadDeliveryAddress()
 
-        binding.fabEnquiry.setOnClickListener {
+        binding.btnEnquiry.setOnClickListener {
             startActivity(Intent(this, UserEnquiryActivity::class.java))
+        }
+    }
+
+    private fun observeCartBadge() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                CartManager.cartFlow.collect { items ->
+                    val distinctCount = items.size
+                    binding.bottomNavigationView.getOrCreateBadge(R.id.nav_cart).apply {
+                        isVisible = distinctCount > 0
+                        number = distinctCount
+                        backgroundColor = getColor(R.color.brand_primary)
+                        badgeTextColor = getColor(R.color.white)
+                    }
+                }
+            }
         }
     }
 
@@ -109,7 +145,22 @@ class MainActivity : AppCompatActivity() {
         FirebaseFirestore.getInstance().collection("users").document(uid).get()
             .addOnSuccessListener { snapshot ->
                 val address = snapshot.getString("address")?.trim().orEmpty()
-                binding.deliveryAddressText.text = address.ifBlank { getString(R.string.delivery_address_unavailable) }
+                binding.deliveryAddressText.text =
+                    address.ifBlank { getString(R.string.delivery_address_unavailable) }
+
+                val shopName = snapshot.getString("shopName")?.trim().orEmpty()
+                val profileName = snapshot.getString("name")?.trim().orEmpty()
+                val isAdmin = snapshot.getString("role") == "admin"
+
+                if (profileName.isNotEmpty()) {
+                    drawerHeaderBinding.userName.text = profileName
+                }
+                val fallbackSub = auth.currentUser?.email.orEmpty()
+                drawerHeaderBinding.userSubtitle.text = shopName.ifBlank { fallbackSub }
+                drawerHeaderBinding.drawerRoleBadge.setText(
+                    if (isAdmin) R.string.drawer_role_admin else R.string.drawer_role_partner
+                )
+                binding.navigationView.menu.findItem(R.id.nav_admin_dashboard).isVisible = isAdmin
             }
             .addOnFailureListener {
                 binding.deliveryAddressText.setText(R.string.delivery_address_unavailable)
@@ -117,52 +168,57 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupDrawer() {
-        val headerBinding = com.foodordering.krishnafoods.databinding.NavHeaderBinding.bind(binding.navigationView.getHeaderView(0))
         auth.currentUser?.let { user ->
-            headerBinding.userName.text = user.displayName
-            headerBinding.profileImage.loadUserAvatar(user.photoUrl?.toString())
+            drawerHeaderBinding.userName.text =
+                user.displayName?.takeIf { it.isNotBlank() } ?: getString(R.string.your_account)
+            drawerHeaderBinding.userSubtitle.text = user.email.orEmpty()
+            drawerHeaderBinding.profileImage.loadUserAvatar(user.photoUrl?.toString())
         }
+
+        drawerHeaderBinding.drawerHeaderRoot.setOnClickListener {
+            binding.drawerLayout.closeDrawers()
+            startActivity(Intent(this, ProfileActivity::class.java))
+        }
+
+        // Disable global icon tint so Logout can use muted red while others stay neutral
+        val neutralIconColor = ContextCompat.getColor(this, R.color.text_secondary)
+        val dangerColor = ContextCompat.getColor(this, R.color.status_rejected_text)
+        binding.navigationView.itemIconTintList = null
+        val menu = binding.navigationView.menu
+        for (i in 0 until menu.size()) {
+            val menuItem = menu[i]
+            val tint = if (menuItem.itemId == R.id.nav_logout) dangerColor else neutralIconColor
+            menuItem.icon?.mutate()?.setTint(tint)
+            if (menuItem.itemId == R.id.nav_logout) {
+                val span = SpannableString(menuItem.title)
+                span.setSpan(ForegroundColorSpan(dangerColor), 0, span.length, 0)
+                menuItem.title = span
+            }
+        }
+
+        // Version footer
+        binding.drawerVersionText.text =
+            getString(R.string.drawer_version_format, BuildConfig.VERSION_NAME)
 
         binding.navigationView.setNavigationItemSelectedListener { item ->
             binding.drawerLayout.closeDrawers()
             when (item.itemId) {
                 R.id.nav_profile -> startActivity(Intent(this, ProfileActivity::class.java))
+                R.id.nav_drawer_orders -> binding.viewPager.currentItem = 2
+                R.id.nav_drawer_enquiry -> startActivity(Intent(this, UserEnquiryActivity::class.java))
                 R.id.nav_settings -> startActivity(Intent(this, AboutActivity::class.java))
-                // 3. MODULAR: Admin Check & Logout
                 R.id.nav_admin_dashboard -> NavigationUtils.verifyAdminAccess(this, loadingDialog)
                 R.id.nav_logout -> showLogoutDialog { NavigationUtils.logoutUser(this) }
             }
             true
         }
-
-        val uid = auth.currentUser?.uid ?: return
-        FirebaseFirestore.getInstance().collection("users").document(uid).get()
-            .addOnSuccessListener {
-                binding.navigationView.menu.findItem(R.id.nav_admin_dashboard).isVisible = (it.getString("role") == "admin")
-            }
     }
+
     private fun setupNavigation() {
-        val colorStateList = ColorStateList(
-            arrayOf(
-                intArrayOf(android.R.attr.state_checked),   // State: Selected
-                intArrayOf(-android.R.attr.state_checked)   // State: Unselected
-            ),
-            intArrayOf(
-                ContextCompat.getColor(this, R.color.colorAccent),
-
-                ContextCompat.getColor(this, R.color.text_secondary)
-            )
-        )
-
-        binding.bottomNavigationView.itemIconTintList = colorStateList
-        binding.bottomNavigationView.itemTextColor = colorStateList
-
-        // 3. Setup ViewPager
         val adapter = ViewPagerAdapter(this)
         binding.viewPager.adapter = adapter
         binding.viewPager.offscreenPageLimit = 3
 
-        // 4. Link BottomNav with ViewPager
         binding.bottomNavigationView.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_menu -> binding.viewPager.currentItem = 0
@@ -175,19 +231,12 @@ class MainActivity : AppCompatActivity() {
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 binding.bottomNavigationView.menu[position].isChecked = true
-
-                // Animate FAB visibility
-                if (position == 0) binding.fabEnquiry.show() else binding.fabEnquiry.hide()
             }
         })
     }
 
     override fun onResume() {
         super.onResume()
-        val count = CartManager.getCartItems().size
-        binding.bottomNavigationView.getOrCreateBadge(R.id.nav_cart).apply {
-            isVisible = count > 0
-            number = count
-        }
+        loadDeliveryAddress()
     }
 }

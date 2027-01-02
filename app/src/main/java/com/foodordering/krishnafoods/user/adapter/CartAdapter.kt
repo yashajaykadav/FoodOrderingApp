@@ -6,11 +6,14 @@ import android.content.Context
 import android.graphics.Paint
 import android.text.Editable
 import android.text.InputFilter
+import android.text.InputType
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -18,6 +21,7 @@ import com.foodordering.krishnafoods.R
 import com.foodordering.krishnafoods.databinding.UserItemCartBinding
 import com.foodordering.krishnafoods.user.manager.CartManager
 import com.foodordering.krishnafoods.user.util.CartDiffCallback
+import com.foodordering.krishnafoods.user.util.vibrateDevice
 import com.foodordering.krishnafoods.user.viewmodel.FoodItem
 
 class CartAdapter(
@@ -26,9 +30,7 @@ class CartAdapter(
     private val onQuantityChanged: () -> Unit
 ) : RecyclerView.Adapter<CartAdapter.CartViewHolder>() {
 
-    // ViewHolder now takes the generated Binding class
     inner class CartViewHolder(val binding: UserItemCartBinding) : RecyclerView.ViewHolder(binding.root) {
-
         fun clearListeners() {
             (binding.quantityText.tag as? TextWatcher)?.let {
                 binding.quantityText.removeTextChangedListener(it)
@@ -49,38 +51,46 @@ class CartAdapter(
 
         holder.clearListeners()
 
-        // Bind data using binding object
-        binding.foodName.text = foodItem.name
-        binding.foodWeight.text = context.getString(R.string.label_weight, foodItem.weight)
-        binding.foodCategory.text = context.getString(R.string.label_category, foodItem.category)
+        binding.foodName.text = foodItem.name.trim()
+
+        val categoryText = foodItem.category.trim()
+        binding.foodCategory.text = categoryText
+        binding.foodCategory.isVisible = categoryText.isNotEmpty()
+
+        val weightText = foodItem.weight.trim()
+        binding.foodWeight.text = weightText
+        binding.foodWeight.isVisible = weightText.isNotEmpty()
+
+        if (foodItem.hasValidOffer && foodItem.discountPercent > 0) {
+            binding.discountBadge.text = context.getString(R.string.discount_format, foodItem.discountPercent)
+            binding.discountBadge.isVisible = true
+        } else {
+            binding.discountBadge.isVisible = false
+        }
 
         Glide.with(context)
-            .load(foodItem.imageUrl)
+            .load(foodItem.imageUrl.ifBlank { R.drawable.default_img })
             .placeholder(R.drawable.default_img)
+            .error(R.drawable.default_img)
+            .centerCrop()
             .into(binding.foodImage)
 
         updatePriceViews(binding, foodItem)
 
         binding.quantityText.setText(foodItem.quantity.toString())
-        binding.quantityText.inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        binding.quantityText.inputType = InputType.TYPE_CLASS_NUMBER
         binding.quantityText.filters = arrayOf(InputFilter.LengthFilter(2))
 
         val textWatcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
-                val adapterPosition = holder.adapterPosition
+                val adapterPosition = holder.bindingAdapterPosition
                 if (adapterPosition == RecyclerView.NO_POSITION) return
 
                 val item = cartItems[adapterPosition]
-                val input = s?.toString() ?: "1"
-                var quantityChanged = false
-
-                // Prevent recursive updates or empty states
-                if (input.isEmpty()) {
-                    // Optional: handle empty state or wait for focus loss
-                    return
-                }
+                val input = s?.toString().orEmpty()
+                if (input.isEmpty()) return
 
                 if (input.length > 1 && input.startsWith("0")) {
                     s?.replace(0, input.length, input.substring(1))
@@ -88,6 +98,7 @@ class CartAdapter(
                 }
 
                 val newQuantity = input.toIntOrNull() ?: 1
+                var quantityChanged = false
 
                 when {
                     newQuantity < 1 -> {
@@ -126,7 +137,7 @@ class CartAdapter(
 
         binding.quantityText.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
             if (!hasFocus && binding.quantityText.text.toString().isEmpty()) {
-                val adapterPosition = holder.adapterPosition
+                val adapterPosition = holder.bindingAdapterPosition
                 if (adapterPosition != RecyclerView.NO_POSITION) {
                     val item = cartItems[adapterPosition]
                     if (item.quantity != 1) {
@@ -141,11 +152,12 @@ class CartAdapter(
         }
 
         binding.btnIncrease.setOnClickListener {
-            val adapterPosition = holder.adapterPosition
+            val adapterPosition = holder.bindingAdapterPosition
             if (adapterPosition == RecyclerView.NO_POSITION) return@setOnClickListener
             val item = cartItems[adapterPosition]
 
             if (item.quantity < 99) {
+                context.vibrateDevice(25)
                 item.quantity++
                 binding.quantityText.setText(item.quantity.toString())
                 CartManager.updateItemQuantity(context, item.id, item.quantity)
@@ -158,10 +170,11 @@ class CartAdapter(
         }
 
         binding.btnDecrease.setOnClickListener {
-            val adapterPosition = holder.adapterPosition
+            val adapterPosition = holder.bindingAdapterPosition
             if (adapterPosition == RecyclerView.NO_POSITION) return@setOnClickListener
             val item = cartItems[adapterPosition]
 
+            context.vibrateDevice(25)
             if (item.quantity > 1) {
                 item.quantity--
                 binding.quantityText.setText(item.quantity.toString())
@@ -175,8 +188,9 @@ class CartAdapter(
         }
 
         binding.btnRemove.setOnClickListener {
-            val adapterPosition = holder.adapterPosition
+            val adapterPosition = holder.bindingAdapterPosition
             if (adapterPosition != RecyclerView.NO_POSITION) {
+                context.vibrateDevice(30)
                 removeItem(context, adapterPosition)
             }
         }
@@ -202,39 +216,48 @@ class CartAdapter(
         }
     }
 
-    fun getTotalAmount(): Int = cartItems.sumOf {
-        (if (it.offerPrice < it.originalPrice) it.offerPrice else it.originalPrice) * it.quantity
-    }
+    fun getTotalAmount(): Int = cartItems.sumOf { it.effectivePrice * it.quantity }
+
+    fun getMrpTotal(): Int = cartItems.sumOf { it.originalPrice * it.quantity }
+
+    fun getTotalSavings(): Int = (getMrpTotal() - getTotalAmount()).coerceAtLeast(0)
 
     private fun animateQuantityChange(view: View) {
         view.animate()
-            .scaleX(1.2f)
-            .scaleY(1.2f)
-            .setDuration(100)
+            .scaleX(1.18f)
+            .scaleY(1.18f)
+            .setDuration(90)
             .withEndAction {
                 view.animate()
                     .scaleX(1f)
                     .scaleY(1f)
-                    .setDuration(100)
+                    .setDuration(90)
                     .start()
             }
             .start()
     }
 
-    // Pass Binding instead of ViewHolder to helper methods
     private fun updatePriceViews(binding: UserItemCartBinding, item: FoodItem) {
         val context = binding.root.context
-        if (item.offerPrice < item.originalPrice) {
-            binding.foodOriginalPrice.visibility = View.VISIBLE
-            binding.foodOriginalPrice.text = context.getString(R.string.currency_format, item.originalPrice)
-            binding.foodOriginalPrice.paintFlags = binding.foodOriginalPrice.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+        val lineTotal = item.effectivePrice * item.quantity
+        val lineMrp = item.originalPrice * item.quantity
 
-            binding.foodOfferPrice.text = context.getString(R.string.currency_format, item.offerPrice)
-            binding.foodOfferPrice.setTextColor(context.getColor(R.color.colorPrimary))
+        binding.foodOfferPrice.text = context.getString(R.string.price_format, lineTotal)
+        binding.unitPriceText.text = context.getString(R.string.unit_price_each, item.effectivePrice)
+
+        if (item.hasValidOffer) {
+            binding.foodOriginalPrice.apply {
+                isVisible = true
+                text = context.getString(R.string.price_format, lineMrp)
+                paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+            }
+            binding.foodOfferPrice.setTextColor(ContextCompat.getColor(context, R.color.price_accent))
         } else {
-            binding.foodOriginalPrice.visibility = View.GONE
-            binding.foodOfferPrice.text = context.getString(R.string.currency_format, item.originalPrice)
-            binding.foodOfferPrice.setTextColor(context.getColor(R.color.gray))
+            binding.foodOriginalPrice.apply {
+                isVisible = false
+                paintFlags = paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+            }
+            binding.foodOfferPrice.setTextColor(ContextCompat.getColor(context, R.color.text_primary))
         }
     }
 }

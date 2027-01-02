@@ -40,21 +40,45 @@
     <string name="logout_confirm">Are you sure you want to logout?</string>
 
     <!-- Authentication & Profile -->
-    <string name="sign_in_instruction">Sign in with Google to start ordering food. New users will need to set up their profile.</string>
+    <string name="sign_in_instruction">Sign in with Google to start ordering. New users can complete their shop profile next.</string>
+    <string name="login_welcome">Welcome to Krishna Foods</string>
+    <string name="profile_welcome">Welcome, %1$s</string>
+    <string name="connecting_to_google">Connecting to Google…</string>
+    <string name="sign_in_launch_error">Could not open Google sign-in. Please try again.</string>
+    <string name="sign_in_failed">Google sign-in failed. Please try again.</string>
+    <string name="google_sign_in_error">Google sign-in did not return an account. Please try again.</string>
+    <string name="authentication_failed">Authentication failed. Please try again.</string>
+    <string name="database_error">Could not verify your account. Check your connection and try again.</string>
+    <string name="phone_required">Phone number is required</string>
+    <string name="phone_invalid">Enter a valid 10-digit phone number</string>
+    <string name="shop_name_invalid">Shop name must be at least 3 characters</string>
+    <string name="address_invalid">Please provide a complete delivery address</string>
     <string name="sign_in_with_google">Sign in with Google</string>
     <string name="accept_terms">I agree to the Privacy Policy and Terms of Service</string>
+    <string name="terms_error">Please accept the Privacy Policy and Terms of Service to continue</string>
     <string name="privacy_policy">Privacy Policy</string>
     <string name="privacy_policy_url">https://github.com/yashajaykadav/privacy-policy</string>
     <string name="terms_of_service">Terms of Service</string>
     <string name="terms_of_service_url">https://github.com/yashajaykadav/privacy-policy</string>
     <string name="user_not_logged_in">User not logged in!</string>
+    <string name="session_expired">Session expired. Please log in.</string>
+    <string name="unknown_user">Unknown User</string>
+    <string name="no_shop_name">No Shop Name Set</string>
+    <string name="not_available">N/A</string>
+    <string name="user_profile_not_found">User profile not found.</string>
+    <string name="error_loading_profile">Error loading profile: %1$s</string>
     <string name="user_name">User Name</string>
     <string name="your_account">Your Account</string>
     <string name="complete_your_profile">Complete Your Profile</string>
     <string name="edit_profile">Edit Your Profile</string>
     <string name="update_profile" translatable="false">Update Profile</string>
     <string name="save_profile">Save Profile</string>
-    <string name="profile_setup_instructions">Please provide your contact details, shop name, and full delivery address to proceed with ordering.</string>
+    <string name="profile_setup_instructions">Add your details once. You can update them anytime from your profile.</string>
+    <string name="name_helper_text">Use the name you want displayed on orders</string>
+    <string name="name_required">Please enter your name</string>
+    <string name="profile_load_failed">Could not load saved profile details. Please try again.</string>
+    <string name="profile_setup_complete">Profile saved successfully</string>
+    <string name="profile_save_failed">Could not save your profile. Check your connection and try again.</string>
     <string name="profile_incomplete_title" translatable="false">Incomplete Profile</string>
     <string name="profile_incomplete">Please complete your profile before ordering!</string>
     <string name="welcome_message">Welcome, %1$s</string>
@@ -73,7 +97,20 @@
 
     <!-- Product Catalog & Detail -->
     <string name="category_all">All</string>
+    <string name="all_products">All Products</string>
     <string name="search_products_hint">Search snacks, bakery items…</string>
+    <string name="hot_deals">Hot Deals</string>
+    <string name="best_savings_subtitle">Top wholesale offers right now</string>
+    <string name="action_add">ADD</string>
+    <string name="sort">Sort</string>
+    <string name="sort_name_asc">Name (A–Z)</string>
+    <string name="sort_price_low">Price: Low to High</string>
+    <string name="sort_price_high">Price: High to Low</string>
+    <string name="sort_discount">Biggest Savings</string>
+    <string name="toggle_view_mode">Switch grid or list view</string>
+    <string name="catalog_count_format">%1$s · %2$d items</string>
+    <string name="catalog_count_single">%1$s · 1 item</string>
+    <string name="cart_bar_saving">You save ₹%1$d</string>
     <string name="products">Products</string>
     <string name="weight">Weight</string>
     <string name="price">Price</string>
@@ -86,6 +123,7 @@
     <string name="food_image_description">Product image</string>
     <string name="item_image">Product image</string>
     <string name="unknown_item">Unknown Item</string>
+    <string name="unknown">Unknown</string>
     <string name="no_items_found">No items found</string>
     <string name="empty_catalog_hint">New products will appear here soon.</string>
     <string name="empty_filter_hint">Try a different search or category filter.</string>
@@ -131,11 +169,26 @@
     <string name="delivery_address_unavailable">Add delivery address</string>
     <string name="your_cart">Your cart</string>
     <string name="price_per_item">PRICE / ITEM</string>
+    <plurals name="unavailable_cart_items">
+        <item quantity="one">%d item is no longer available. Remove it and try again.</item>
+        <item quantity="other">%d items are no longer available. Remove them and try again.</item>
+    </plurals>
     <plurals name="cart_items_count">
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
     <string name="proceed_to_checkout">Proceed to checkout</string>
+    <string name="clear_cart">Clear</string>
+    <string name="clear_cart_title">Clear cart?</string>
+    <string name="clear_cart_message">This will remove all items from your cart.</string>
+    <string name="cart_savings_banner">You\'re saving ₹%1$d on this order</string>
+    <string name="add_more_items">Add more items</string>
+    <string name="item_total_mrp">Item total (MRP)</string>
+    <string name="product_discount">Product discount</string>
+    <string name="total_payable">Total payable</string>
+    <string name="unit_price_each">₹%1$d each</string>
+    <string name="discount_negative">- ₹%1$d</string>
+    <string name="cart_empty_hint">Add namkeen, snacks, or bakery items to start your wholesale order.</string>
     <string name="order_placed_successfully">🎉 Order Placed Successfully!</string>
     <string name="thank_you_message">Thank you for your order!</string>
     <string name="order_failed">Order failed!</string>
@@ -160,15 +213,67 @@
 
     <!-- Enquiries & Support Chat -->
     <string name="support_team">Support Team</string>
+    <string name="title_user_enquiry">Send Your Enquiry</string>
+    <string name="login_required">Login required</string>
+    <string name="no_enquiries_yet">No enquiries yet</string>
+    <string name="no_enquiries_yet_hint">Send your first message below</string>
     <string name="user_query">User Query</string>
     <string name="user">User</string>
     <string name="type_a_message">Type a message…</string>
     <string name="reply">Reply</string>
     <string name="admin_reply">You: %1$s</string>
+    <string name="enquiry_header_title">Help &amp; Enquiries</string>
+    <string name="enquiry_header_subtitle">Krishna Foods Support</string>
+    <string name="enquiry_support_name">Krishna Foods Support</string>
+    <string name="enquiry_empty_title">How can we help?</string>
+    <string name="enquiry_empty_subtitle">Ask about bulk orders, pricing, delivery timing, or stock availability.</string>
+    <string name="enquiry_quick_bulk_label">Bulk order pricing</string>
+    <string name="enquiry_quick_bulk_msg">Hi, I would like to know bulk order pricing for your products.</string>
+    <string name="enquiry_quick_delivery_label">Delivery timing</string>
+    <string name="enquiry_quick_delivery_msg">Hi, could you share the expected delivery schedule for my area?</string>
+    <string name="enquiry_quick_stock_label">Product availability</string>
+    <string name="enquiry_quick_stock_msg">Hi, I wanted to check availability for a few items before ordering.</string>
+    <string name="enquiry_quick_order_label">Order issue</string>
+    <string name="enquiry_quick_order_msg">Hi, I need help with my recent order.</string>
+    <string name="enquiry_waiting_reply">Waiting for reply</string>
+    <string name="enquiry_replied">Replied</string>
+    <string name="enquiry_today">Today</string>
+    <string name="enquiry_copied_toast">Message copied</string>
+    <string name="enquiry_initial_loading">Loading messages…</string>
+    <string name="enquiry_load_error">Couldn\'t load messages</string>
+    <string name="enquiry_load_error_hint">Check your connection and try again.</string>
+    <string name="enquiry_retry">Retry</string>
+    <string name="enquiry_send_desc">Send message</string>
+    <string name="enquiry_scroll_bottom_desc">Scroll to latest message</string>
+    <string name="enquiry_prefill_order_help">Hi, I need help with Order #%1$s.</string>
+
+    <!-- Admin User Enquiries -->
+    <string name="title_user_enquiries">User Enquiries</string>
+    <string name="search_enquiries_hint">Search name or message</string>
+    <string name="enquiry_filter_all">All</string>
+    <string name="enquiry_filter_unread">Unread</string>
+    <string name="enquiry_filter_replied">Replied</string>
+    <string name="no_enquiries_found">No enquiries found</string>
+    <string name="no_enquiries_hint">Try another search or filter</string>
+    <string name="reply_empty_error">Reply cannot be empty</string>
+    <string name="you_label">You:</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="unread_icon_desc">Unread enquiry</string>
 
     <!-- Feedback & About -->
     <string name="rating" translatable="false">Rating:</string>
     <string name="your_feedback">Your feedback…</string>
+    <string name="title_rate_experience">Rate Your Experience</string>
+    <string name="tap_to_rate">Tap to rate</string>
+    <string name="login_to_submit_feedback">Please log in to submit feedback</string>
+    <string name="please_provide_rating">Please provide a rating</string>
+    <string name="feedback_empty_error">Feedback cannot be empty</string>
+    <string name="please_provide_feedback">Please provide some feedback</string>
+    <string name="feedback_submitted">Feedback submitted successfully!</string>
+    <string name="feedback_failed">Failed: %1$s</string>
+    <string name="submitting">Submitting…</string>
+    <string name="skip_feedback_title">Skip Feedback?</string>
+    <string name="skip_feedback_message">Are you sure you want to skip providing feedback?</string>
     <string name="write_your_review">Write your review (Optional)</string>
     <string name="bo_feedback" translatable="false">No feedback to review yet</string>
     <string name="about_title">About Krishna Foods</string>
@@ -181,12 +286,23 @@
     <string name="admin_dashboard">Admin Dashboard</string>
     <string name="todays_summary">Today\'s Summary</string>
     <string name="quick_access">Quick Access</string>
+    <string name="order_management">Order management</string>
+    <string name="order_management_title">Orders</string>
+    <string name="store_management">Store management</string>
+    <string name="pending_orders_needing_attention">Pending orders</string>
+    <string name="review_new_orders">Review and respond to new orders</string>
+    <string name="no_orders_description">New orders will appear here when customers place them.</string>
+    <string name="no_matching_orders">No matching orders</string>
+    <string name="adjust_search_filters">Try another name, shop, phone number, or order ID.</string>
     <string name="switch_to_user">Switch to User Mode</string>
     <string name="food_section">Food Management Section</string>
     <string name="manage_items">Manage Items</string>
     <string name="add_food">Add Food Item</string>
     <string name="add_item">Add Item</string>
     <string name="add_item_description">Add new food item</string>
+    <string name="title_manage_items">Manage Items</string>
+    <string name="search_manage_items_hint">Search products or categories</string>
+    <string name="no_items_hint">Try a different search or add a new item</string>
     <string name="select_category">Select Category</string>
     <string name="enter_category">Enter food category</string>
     <string name="select_weight">Select Weight</string>
@@ -202,6 +318,17 @@
     <string name="no_advertisements">No advertisements</string>
     <string name="make_admin" translatable="false">Make Admin</string>
     <string name="make_user" translatable="false">Make User</string>
+    <string name="title_admin_settings">Admin Control Panel</string>
+    <string name="search_users_hint">Search users by name or email</string>
+    <string name="dark_mode">Dark mode</string>
+    <string name="role_admin">Admin</string>
+    <string name="role_user">User</string>
+    <string name="empty_users_found">No users found</string>
+    <string name="empty_users_hint">Try a different search</string>
+    <string name="cannot_change_own_role">Cannot change your own role</string>
+    <string name="cannot_delete_own_account">Cannot delete your own account</string>
+    <string name="delete_user_confirm_title">Delete %1$s?</string>
+    <string name="delete_user_confirm_message">This will permanently remove the user and all their orders/feedback.</string>
     <string name="pending_orders_icon">Pending orders icon</string>
     <string name="delivered_orders_icon">Delivered orders icon</string>
     <string name="menu_items_icon">Menu items icon</string>
@@ -226,5 +353,120 @@
     <string name="date_format">Date: %s</string>
     <string name="user_format">User: %s</string>
     <string name="reason_format">Reason: %s</string>
+    <string name="customer_details">Customer details</string>
+    <string name="hide_customer_details">Hide details</string>
+
+    <!-- Admin Orders Upgrade -->
+    <string name="search_orders_hint">Search shop, customer, ID or phone…</string>
+    <string name="clear_search">Clear search</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_highest_value">Highest value</string>
+    <string name="sort_lowest_value">Lowest value</string>
+    <string name="chip_count_format">%1$s (%2$d)</string>
+    <string name="kpi_pending">Pending</string>
+    <string name="kpi_accepted">Accepted</string>
+    <string name="kpi_tab_value">Order value</string>
+    <string name="orders_count_subtitle">%1$d orders · %2$s</string>
+    <string name="orders_count_subtitle_single">1 order · %1$s</string>
+    <string name="order_short_id_format">#%1$s</string>
+    <string name="qty_multiplier_format">×%1$d</string>
+    <string name="more_items_format">+%1$d more items · Tap to view all</string>
+    <string name="more_items_single">+1 more item · Tap to view all</string>
+    <string name="call_customer">Call</string>
+    <string name="open_maps">Maps</string>
+    <string name="share_order">Share</string>
+    <string name="copy_order_id">Copy order ID</string>
+    <string name="copy_phone">Copy phone</string>
+    <string name="copied_order_id">Copied #%1$s</string>
+    <string name="copied_phone">Phone number copied</string>
+    <string name="action_accept">Accept</string>
+    <string name="action_reject">Reject</string>
+    <string name="action_mark_delivered">Deliver</string>
+    <string name="action_mark_delivered_full">Mark Delivered</string>
+    <string name="view_details">Details</string>
+    <string name="order_details_title">Order Details</string>
+    <string name="order_timeline">Order progress</string>
+    <string name="step_placed">Placed</string>
+    <string name="step_accepted">Accepted</string>
+    <string name="step_delivered">Delivered</string>
+    <string name="step_rejected">Rejected</string>
+    <string name="order_updated_accepted">Order #%1$s accepted</string>
+    <string name="order_updated_delivered">Order #%1$s marked delivered</string>
+    <string name="order_updated_rejected">Order #%1$s rejected</string>
+    <string name="order_update_failed">Failed to update order. Please try again.</string>
+    <string name="orders_load_failed">Could not load orders. Pull down to retry.</string>
+    <string name="reject_reason_hint">Enter reason or pick one above</string>
+    <string name="reject_reason_required">Please select or enter a rejection reason</string>
+    <string name="reject_subtitle">Let the customer know why order #%1$s is being rejected.</string>
+    <string name="reject_preset_out_of_stock">Out of stock</string>
+    <string name="reject_preset_shop_closed">Shop closed</string>
+    <string name="reject_preset_area_unavailable">Delivery unavailable</string>
+    <string name="reject_preset_unreachable">Unable to contact</string>
+    <string name="reject_preset_duplicate">Duplicate order</string>
+    <string name="just_now">Just now</string>
+    <string name="minutes_ago">%1$dm ago</string>
+    <string name="hours_ago">%1$dh ago</string>
+    <string name="today_time">Today, %1$s</string>
+    <string name="yesterday_time">Yesterday, %1$s</string>
+    <string name="no_app_dialer">No dialer app available</string>
+    <string name="no_app_maps">No maps app available</string>
+    <string name="no_app_share">No app available to share</string>
+    <string name="item_line_calc">%1$d × ₹%2$d</string>
+
+    <!-- User Orders Upgrade -->
+    <string name="order_filter_active">Active</string>
+    <string name="order_filter_cancelled">Cancelled</string>
+    <string name="action_reorder">Reorder</string>
+    <string name="action_cancel_order">Cancel</string>
+    <string name="action_need_help">Need help</string>
+    <string name="step_cancelled">Cancelled</string>
+    <string name="cancel_order_confirm_title">Cancel order?</string>
+    <string name="cancel_order_confirm_message">Are you sure you want to cancel order #%1$s?</string>
+    <string name="cancel_order_keep">Keep order</string>
+    <string name="order_cancelled_success">Order #%1$s cancelled</string>
+    <string name="order_cancel_failed">Failed to cancel order. Please try again.</string>
+    <string name="order_only_pending_cancel">Only pending orders can be cancelled</string>
+    <string name="reorder_added_cart">Added %1$d items to your cart</string>
+    <string name="reorder_partial_cart">Added %1$d items (%2$d unavailable skipped)</string>
+    <string name="reorder_unavailable">These items are no longer available</string>
+    <string name="reorder_failed">Could not reorder items. Please try again.</string>
+    <string name="order_saved_amount">Saved ₹%1$d</string>
+    <string name="no_filtered_orders">No orders in this category</string>
+    <string name="no_filtered_orders_hint">Try switching to All orders to see your full history.</string>
+    <string name="error_loading_orders_title">Couldn\'t load orders</string>
+    <string name="delivery_summary">Delivery details</string>
+    <plurals name="orders_count">
+        <item quantity="one">%d order</item>
+        <item quantity="other">%d orders</item>
+    </plurals>
+
+    <!-- Navigation Drawer -->
+    <string name="help_and_enquiries">Help &amp; Enquiries</string>
+    <string name="about_krishna_foods">About Krishna Foods</string>
+    <string name="drawer_version_format">Krishna Foods · v%1$s</string>
+    <string name="drawer_role_admin">ADMIN</string>
+    <string name="drawer_role_partner">SHOP PARTNER</string>
+
+    <!-- Profile & Edit Profile Upgrade -->
+    <string name="edit">Edit</string>
+    <string name="saving">Saving…</string>
+    <string name="stat_orders">Orders</string>
+    <string name="quick_actions">Quick actions</string>
+    <string name="shop_name_label">Shop name</string>
+    <string name="phone_label">Phone</string>
+    <string name="delivery_address_label">Delivery address</string>
+    <string name="personal_details">Personal details</string>
+    <string name="shop_and_delivery">Shop &amp; delivery</string>
+    <string name="email_label">Email</string>
+    <string name="linked_google_account">Linked Google account</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="discard_changes_title">Discard changes?</string>
+    <string name="discard_changes_message">You have unsaved edits to your profile. Leave without saving?</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="discard">Discard</string>
+    <string name="no_changes_to_save">No changes to save</string>
+    <string name="name_short_error">Name must be at least 2 characters</string>
+    <string name="phone_prefix_in">+91 </string>
 
 </resources>

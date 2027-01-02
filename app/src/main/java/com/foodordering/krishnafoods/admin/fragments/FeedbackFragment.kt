@@ -104,6 +104,10 @@ class FeedbackFragment : Fragment(R.layout.fragment_admin_feedback) {
                     scrollListener.setLastPage(true)
                 }
 
+                if (newItems.size < 10) {
+                    scrollListener.setLastPage(true)
+                }
+
                 showEmptyState(feedbackList.isEmpty())
 
             } catch (e: Exception) {

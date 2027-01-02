@@ -7,34 +7,37 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.AnimationUtils
 import android.widget.Toast
-import com.foodordering.krishnafoods.core.util.applyEdgeToEdge
+import androidx.appcompat.app.AlertDialog
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.viewpager2.widget.ViewPager2
 import com.foodordering.krishnafoods.R
 import com.foodordering.krishnafoods.databinding.UserFragmentCartBinding
 import com.foodordering.krishnafoods.user.activity.OrderConfirmationActivity
 import com.foodordering.krishnafoods.user.adapter.CartAdapter
 import com.foodordering.krishnafoods.user.manager.CartManager
 import com.foodordering.krishnafoods.user.util.vibrateDevice
-import kotlinx.coroutines.delay
+import com.foodordering.krishnafoods.user.viewmodel.FoodItem
 import kotlinx.coroutines.launch
 
 class CartFragment : Fragment() {
 
     private companion object {
-        private const val LOADING_DELAY_MS = 300L
-        private const val MENU_TAB_INDEX = 0
+        const val MENU_TAB_INDEX = 0
     }
 
     private var _binding: UserFragmentCartBinding? = null
-    // This property is only valid between onCreateView and onDestroyView.
     private val binding get() = _binding!!
 
     private lateinit var cartAdapter: CartAdapter
-    private var isFirstLoad = true
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -47,115 +50,119 @@ class CartFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupRecyclerView()
         setupClickListeners()
-        updateCart()
-        requireActivity().applyEdgeToEdge(binding.root)
+        applyBottomDockInsets()
+        observeCart()
     }
 
-    override fun onResume() {
-        super.onResume()
-        isFirstLoad = true
-        updateCart()
+    private fun applyBottomDockInsets() {
+        val checkoutParams = binding.checkoutCard.layoutParams as ViewGroup.MarginLayoutParams
+        val initialCheckoutBottom = checkoutParams.bottomMargin
+        val initialScrollBottom = binding.cartScrollView.paddingBottom
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val navBottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            checkoutParams.bottomMargin = initialCheckoutBottom + navBottom
+            binding.checkoutCard.layoutParams = checkoutParams
+            binding.cartScrollView.updatePadding(bottom = initialScrollBottom + navBottom)
+            insets
+        }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
+        binding.recyclerViewCart.adapter = null
         _binding = null
     }
 
     private fun setupRecyclerView() {
         cartAdapter = CartAdapter(
             cartItems = mutableListOf(),
-            onRemoveClick = {
-                updateTotalPrice()
-                checkEmptyState()
-            },
-            onQuantityChanged = { updateTotalPrice() }
+            onRemoveClick = { updateSummaryUI(CartManager.getCartItems()) },
+            onQuantityChanged = { updateSummaryUI(CartManager.getCartItems()) }
         )
         binding.recyclerViewCart.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = cartAdapter
+            setHasFixedSize(false)
         }
     }
 
     private fun setupClickListeners() {
         binding.btnCheckout.setOnClickListener {
             if (cartAdapter.itemCount > 0) {
-                if (isAdded) {
-                    startActivity(Intent(requireContext(), OrderConfirmationActivity::class.java))
-                }
+                startActivity(Intent(requireContext(), OrderConfirmationActivity::class.java))
             } else {
-                if (isAdded) {
-                    Toast.makeText(requireContext(), getString(R.string.cart_empty), Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.cart_empty), Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        binding.btnStartShopping.setOnClickListener { navigateToMenu() }
+        binding.btnAddMoreItems.setOnClickListener { navigateToMenu() }
+
+        binding.btnClearCart.setOnClickListener {
+            if (CartManager.getCartItems().isEmpty()) return@setOnClickListener
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.clear_cart_title)
+                .setMessage(R.string.clear_cart_message)
+                .setPositiveButton(R.string.clear_cart) { _, _ ->
+                    requireContext().vibrateDevice(30)
+                    CartManager.clearCart(requireContext())
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun navigateToMenu() {
+        requireContext().vibrateDevice(25)
+        activity?.findViewById<ViewPager2>(R.id.viewPager)?.setCurrentItem(MENU_TAB_INDEX, true)
+    }
+
+    private fun observeCart() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                CartManager.cartFlow.collect { items ->
+                    cartAdapter.updateCartItems(items.toMutableList())
+                    updateSummaryUI(items)
                 }
             }
         }
-
-        binding.btnStartShopping.setOnClickListener {
-            requireContext().vibrateDevice(50)
-            activity?.findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.viewPager)?.apply {
-                setCurrentItem(MENU_TAB_INDEX, true)
-            }
-        }
     }
 
-    private fun updateCart() {
-        if (isFirstLoad) {
-            showLoadingState()
-            isFirstLoad = false
-        }
+    private fun updateSummaryUI(items: List<FoodItem>) {
+        if (_binding == null) return
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            delay(LOADING_DELAY_MS)
-            val cartItems = CartManager.getCartItems().toMutableList()
-            cartAdapter.updateCartItems(cartItems)
-            updateTotalPrice()
-            checkEmptyState()
-        }
-    }
+        val isEmpty = items.isEmpty()
+        binding.emptyGroup.isVisible = isEmpty
+        binding.contentGroup.isVisible = !isEmpty
+        if (isEmpty) return
 
-    private fun updateTotalPrice() {
-        val total = cartAdapter.getTotalAmount()
-        val itemCount = CartManager.getCartItems().sumOf { it.quantity }
-        binding.totalConfirmAmount.text = getString(R.string.total_0, total)
-        binding.cartItemsCount.text = resources.getQuantityString(R.plurals.cart_items_count, itemCount, itemCount)
-    }
+        val itemCount = items.sumOf { it.quantity }
+        val mrpTotal = items.sumOf { it.originalPrice * it.quantity }
+        val total = items.sumOf { it.effectivePrice * it.quantity }
+        val savings = (mrpTotal - total).coerceAtLeast(0)
 
-    private fun checkEmptyState() {
-        if (cartAdapter.itemCount == 0) {
-            showEmptyState()
+        binding.cartItemsCount.text = resources.getQuantityString(
+            R.plurals.cart_items_count, itemCount, itemCount
+        )
+
+        // Savings banner
+        if (savings > 0) {
+            binding.savingsBanner.isVisible = true
+            binding.tvSavingsBanner.text = getString(R.string.cart_savings_banner, savings)
+            binding.discountRow.isVisible = true
+            binding.tvDiscountTotal.text = getString(R.string.discount_negative, savings)
+            binding.checkoutSavingsText.isVisible = true
+            binding.checkoutSavingsText.text = getString(R.string.save_amount_format, savings)
         } else {
-            showContentState()
+            binding.savingsBanner.isVisible = false
+            binding.discountRow.isVisible = false
+            binding.checkoutSavingsText.isVisible = false
         }
-    }
 
-    private fun showLoadingState() {
-        binding.apply {
-            loadingGroup.visibility = View.VISIBLE
-            emptyGroup.visibility = View.GONE
-            contentGroup.visibility = View.GONE
-            lottieLoadingCart.playAnimation()
-        }
-    }
-
-    private fun showEmptyState() {
-        binding.apply {
-            loadingGroup.visibility = View.GONE
-            emptyGroup.visibility = View.VISIBLE
-            contentGroup.visibility = View.GONE
-            lottieLoadingCart.cancelAnimation()
-        }
-    }
-
-    private fun showContentState() {
-        binding.apply {
-            if (contentGroup.visibility != View.VISIBLE) {
-                val slideUpAnimation = AnimationUtils.loadAnimation(requireContext(), R.anim.slide_up)
-                checkoutCard.startAnimation(slideUpAnimation)
-            }
-            loadingGroup.visibility = View.GONE
-            emptyGroup.visibility = View.GONE
-            contentGroup.visibility = View.VISIBLE
-            lottieLoadingCart.cancelAnimation()
-        }
+        // Bill summary
+        binding.tvMrpTotal.text = getString(R.string.price_format, mrpTotal)
+        binding.tvGrandTotal.text = getString(R.string.price_format, total)
+        binding.totalConfirmAmount.text = getString(R.string.price_format, total)
     }
 }

@@ -9,6 +9,7 @@ import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -69,6 +70,12 @@ class ManageItemsActivity : AppCompatActivity() {
             // RecyclerView
             recyclerViewFoodItems.layoutManager = LinearLayoutManager(this@ManageItemsActivity)
             recyclerViewFoodItems.adapter = adapter
+            recyclerViewFoodItems.itemAnimator = null
+            recyclerViewFoodItems.layoutAnimation = android.view.animation.AnimationUtils.loadLayoutAnimation(
+                this@ManageItemsActivity,
+                R.anim.layout_fall_down
+            )
+            recyclerViewFoodItems.scheduleLayoutAnimation()
 
             // FAB
             btnAddItem.setOnClickListener {
@@ -76,6 +83,7 @@ class ManageItemsActivity : AppCompatActivity() {
             }
 
             // Search
+            searchView.isSubmitButtonEnabled = false
             searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
                 override fun onQueryTextSubmit(query: String?) = false
                 override fun onQueryTextChange(newText: String?): Boolean {
@@ -84,6 +92,7 @@ class ManageItemsActivity : AppCompatActivity() {
                 }
             })
 
+            SwipeRefresh.setColorSchemeResources(R.color.brand_primary)
             SwipeRefresh.setOnRefreshListener {
                 // ViewModel uses real-time flow, just stop refreshing visually
                 SwipeRefresh.isRefreshing = false
@@ -113,6 +122,7 @@ class ManageItemsActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.filteredFoodItems.collectLatest { items ->
                     adapter.submitList(items)
+                    binding.emptyStateManageItems.isVisible = items.isEmpty()
                 }
             }
         }

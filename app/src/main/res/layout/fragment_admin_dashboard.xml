@@ -13,7 +13,9 @@
         android:id="@+id/rootLayout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbars="none">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/mainConstraintLayout"
@@ -26,12 +28,81 @@
                 style="@style/Kf.Toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="?attr/actionBarSize"
+                android:minHeight="72dp"
+                android:background="@drawable/toolbar_gradient"
                 app:title="Admin Dashboard"
                 app:subtitle="Krishna Foods"
-                app:subtitleTextColor="#FDECEA"
-                app:titleCentered="true"
+                app:titleTextColor="@color/white"
+                app:navigationIconTint="@color/white"
+                app:subtitleTextColor="@color/text_secondary"
+                app:titleCentered="false"
+                app:titleTextAppearance="@style/Kf.AdminToolbarTitle"
+                app:subtitleTextAppearance="@style/Kf.AdminToolbarSubtitle"
                 app:layout_constraintTop_toTopOf="parent" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/pendingOrdersCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                app:cardBackgroundColor="@color/status_pending_bg"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="2dp"
+                app:strokeColor="#F0D98C"
+                app:strokeWidth="1dp"
+                app:layout_constraintTop_toBottomOf="@id/adminToolbar"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="108dp"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/pendingOrdersLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/pending_orders_needing_attention"
+                        android:textColor="@color/status_pending_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/txtPending" />
+
+                    <TextView
+                        android:id="@+id/pendingOrdersHint"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/review_new_orders"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
+                        app:layout_constraintStart_toStartOf="@id/pendingOrdersLabel"
+                        app:layout_constraintTop_toBottomOf="@id/pendingOrdersLabel"
+                        app:layout_constraintEnd_toStartOf="@id/txtPending" />
+
+                    <TextView
+                        android:id="@+id/txtPending"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="48dp"
+                        android:gravity="center"
+                        android:text="—"
+                        android:textColor="@color/status_pending_text"
+                        android:textSize="32sp"
+                        android:textStyle="bold"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/txtDashboardTitle"
@@ -41,10 +112,9 @@
                 android:text="@string/todays_summary"
                 android:layout_marginTop="20dp"
                 android:layout_marginStart="16dp"
-                app:layout_constraintTop_toBottomOf="@id/adminToolbar"
+                app:layout_constraintTop_toBottomOf="@id/pendingOrdersCard"
                 app:layout_constraintStart_toStartOf="parent" />
 
-            <!-- 2x2 Interactive KPI Summary Card -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/statsCard"
                 style="@style/Kf.Card"
@@ -59,186 +129,99 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <!-- Row 1: Pending | Accepted -->
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:id="@+id/statAccepted"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:baselineAligned="false">
-
-                        <LinearLayout
-                            android:id="@+id/statPending"
-                            android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingVertical="14dp">
+                        <TextView
+                            android:id="@+id/txtAccepted"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:background="?attr/selectableItemBackground"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:gravity="center"
-                            android:orientation="vertical"
-                            android:paddingVertical="16dp"
-                            android:paddingHorizontal="12dp">
-
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:src="@drawable/ic_pending"
-                                android:contentDescription="@string/pending_orders_icon" />
-
-                            <TextView
-                                android:id="@+id/txtPending"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:text="—"
-                                android:textColor="@color/status_pending_text"
-                                android:textSize="24sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                style="@style/Kf.Caption"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/pending" />
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="1dp"
-                            android:layout_height="match_parent"
-                            android:background="@color/divider_subtle" />
-
-                        <LinearLayout
-                            android:id="@+id/statAccepted"
-                            android:layout_width="0dp"
+                            android:text="—"
+                            android:textColor="@color/status_accepted_text"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            style="@style/Kf.Caption"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:background="?attr/selectableItemBackground"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:gravity="center"
-                            android:orientation="vertical"
-                            android:paddingVertical="16dp"
-                            android:paddingHorizontal="12dp">
-
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:src="@drawable/ic_check_circle"
-                                app:tint="@color/status_accepted_text"
-                                android:contentDescription="@string/accepted" />
-
-                            <TextView
-                                android:id="@+id/txtAccepted"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:text="—"
-                                android:textColor="@color/status_accepted_text"
-                                android:textSize="24sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                style="@style/Kf.Caption"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/accepted" />
-                        </LinearLayout>
+                            android:layout_marginTop="2dp"
+                            android:text="@string/accepted" />
                     </LinearLayout>
 
                     <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
+                        android:layout_width="1dp"
+                        android:layout_height="36dp"
                         android:background="@color/divider_subtle" />
 
-                    <!-- Row 2: Delivered | Products -->
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:id="@+id/statDelivered"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:baselineAligned="false">
-
-                        <LinearLayout
-                            android:id="@+id/statDelivered"
-                            android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingVertical="14dp">
+                        <TextView
+                            android:id="@+id/txtDelivered"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:background="?attr/selectableItemBackground"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:gravity="center"
-                            android:orientation="vertical"
-                            android:paddingVertical="16dp"
-                            android:paddingHorizontal="12dp">
-
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:src="@drawable/ic_delivered_order"
-                                android:contentDescription="@string/delivered_orders_icon" />
-
-                            <TextView
-                                android:id="@+id/txtDelivered"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:text="—"
-                                android:textColor="@color/status_delivered_text"
-                                android:textSize="24sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                style="@style/Kf.Caption"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/delivered" />
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="1dp"
-                            android:layout_height="match_parent"
-                            android:background="@color/divider_subtle" />
-
-                        <LinearLayout
-                            android:id="@+id/statProducts"
-                            android:layout_width="0dp"
+                            android:text="—"
+                            android:textColor="@color/status_delivered_text"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            style="@style/Kf.Caption"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:background="?attr/selectableItemBackground"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:gravity="center"
-                            android:orientation="vertical"
-                            android:paddingVertical="16dp"
-                            android:paddingHorizontal="12dp">
+                            android:layout_marginTop="2dp"
+                            android:text="@string/delivered" />
+                    </LinearLayout>
 
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:src="@drawable/ic_food"
-                                android:contentDescription="@string/menu_items_icon" />
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="36dp"
+                        android:background="@color/divider_subtle" />
 
-                            <TextView
-                                android:id="@+id/txtMenuItems"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:text="—"
-                                android:textColor="@color/brand_primary"
-                                android:textSize="24sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                style="@style/Kf.Caption"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/products" />
-                        </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/statProducts"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingVertical="14dp">
+                        <TextView
+                            android:id="@+id/txtMenuItems"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="—"
+                            android:textColor="@color/brand_primary"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            style="@style/Kf.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/products" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -248,27 +231,52 @@
                 style="@style/Kf.SectionLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/quick_access"
+                android:text="@string/order_management"
                 android:layout_marginTop="24dp"
                 android:layout_marginStart="16dp"
                 app:layout_constraintTop_toBottomOf="@id/statsCard"
                 app:layout_constraintStart_toStartOf="parent" />
 
             <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerViewAdminOptions"
+                android:id="@+id/recyclerViewOrderActions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="10dp"
                 android:layout_marginTop="10dp"
+                android:paddingHorizontal="2dp"
                 android:nestedScrollingEnabled="false"
                 android:clipToPadding="false"
-                app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
-                app:spanCount="3"
                 app:layout_constraintTop_toBottomOf="@id/txtQuickAccessTitle"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 tools:listitem="@layout/item_admin_option"
-                tools:itemCount="7" />
+                tools:itemCount="3" />
+
+            <TextView
+                android:id="@+id/txtStoreToolsTitle"
+                style="@style/Kf.SectionLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/store_management"
+                android:layout_marginTop="18dp"
+                android:layout_marginStart="16dp"
+                app:layout_constraintTop_toBottomOf="@id/recyclerViewOrderActions"
+                app:layout_constraintStart_toStartOf="parent" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerViewStoreActions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="10dp"
+                android:layout_marginTop="10dp"
+                android:paddingHorizontal="2dp"
+                android:nestedScrollingEnabled="false"
+                android:clipToPadding="false"
+                app:layout_constraintTop_toBottomOf="@id/txtStoreToolsTitle"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                tools:listitem="@layout/item_admin_option"
+                tools:itemCount="4" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnBackToUser"
@@ -276,12 +284,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="20dp"
                 android:text="@string/switch_to_user"
                 app:icon="@drawable/ic_arrow_back"
                 app:iconTint="@color/white"
                 app:iconGravity="textStart"
-                app:layout_constraintTop_toBottomOf="@id/recyclerViewAdminOptions"
+                app:layout_constraintTop_toBottomOf="@id/recyclerViewStoreActions"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintVertical_bias="1.0" />
 

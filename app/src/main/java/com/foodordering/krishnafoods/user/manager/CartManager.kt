@@ -7,9 +7,18 @@ import androidx.core.content.edit
 import com.foodordering.krishnafoods.user.viewmodel.FoodItem
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 object CartManager {
     private val cartItems = mutableListOf<FoodItem>()
+    private val _cartFlow = MutableStateFlow<List<FoodItem>>(emptyList())
+    val cartFlow: StateFlow<List<FoodItem>> = _cartFlow.asStateFlow()
+
+    private fun emitCart() {
+        _cartFlow.value = cartItems.toList()
+    }
 
     private const val PREFS_NAME = "cart_prefs"
     private const val KEY_CART_ITEMS = "cart_data"
@@ -66,6 +75,7 @@ object CartManager {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val json = Gson().toJson(cartItems)
         prefs.edit { putString(KEY_CART_ITEMS, json) }
+        emitCart()
     }
 
     // Load list from SharedPreferences
@@ -86,5 +96,6 @@ object CartManager {
                 prefs.edit { remove(KEY_CART_ITEMS) }
             }
         }
+        emitCart()
     }
 }

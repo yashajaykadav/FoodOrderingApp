@@ -42,6 +42,7 @@ class AdvertisementViewModel : ViewModel() {
 
     private fun loadAdvertisements() {
         Log.d(TAG, "1. Starting to load advertisements...")
+        _isLoading.value = true
 
         adsListener?.remove()
         adsListener = db.collection("advertisements")
@@ -50,6 +51,7 @@ class AdvertisementViewModel : ViewModel() {
 
                 // --- ERROR HANDLING ---
                 if (error != null) {
+                    _isLoading.value = false
                     Log.e(TAG, "!!! FIREBASE ERROR !!!")
                     Log.e(TAG, "Code: ${error.code}")
                     Log.e(TAG, "Message: ${error.message}")
@@ -59,6 +61,7 @@ class AdvertisementViewModel : ViewModel() {
 
                 // --- EMPTY STATE ---
                 if (snapshots == null || snapshots.isEmpty) {
+                    _isLoading.value = false
                     Log.d(TAG, "2. Success but LIST IS EMPTY. No ads found in 'advertisements' collection.")
                     _ads.value = emptyList()
                     return@addSnapshotListener
@@ -74,6 +77,8 @@ class AdvertisementViewModel : ViewModel() {
                     _ads.value = adList
                 } catch (e: Exception) {
                     Log.e(TAG, "3. MAPPING ERROR: ${e.message}", e)
+                } finally {
+                    _isLoading.value = false
                 }
             }
     }
@@ -110,6 +115,20 @@ class AdvertisementViewModel : ViewModel() {
                 _operationStatus.value = Result.failure(e)
             } finally {
                 _isLoading.value = false
+            }
+        }
+    }
+
+    fun setAdvertisementActive(adId: String, isCurrentlyActive: Boolean) {
+        viewModelScope.launch {
+            try {
+                db.collection("advertisements").document(adId)
+                    .update("isActive", !isCurrentlyActive)
+                    .await()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _operationStatus.value = Result.failure(e)
             }
         }
     }

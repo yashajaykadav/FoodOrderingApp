@@ -39,6 +39,10 @@ class AdminSettingsViewModel : ViewModel() {
             _events.send("Invalid user ID")
             return@launch
         }
+        if (role != "admin" && role != "user") {
+            _events.send("Invalid role")
+            return@launch
+        }
         try {
             repository.updateUserRole(userId, role)
             _events.send("Role updated to $role")

@@ -15,22 +15,28 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.viewpager2.widget.ViewPager2
 import com.foodordering.krishnafoods.R
 import com.foodordering.krishnafoods.databinding.UserFragmentMenuBinding
 import com.foodordering.krishnafoods.user.adapter.BannerAdapter
+import com.foodordering.krishnafoods.user.adapter.DealAdapter
 import com.foodordering.krishnafoods.user.adapter.FoodAdapter
 import com.foodordering.krishnafoods.user.manager.BannerManager
 import com.foodordering.krishnafoods.user.manager.CartManager
@@ -42,8 +48,10 @@ import com.foodordering.krishnafoods.user.util.slideUpAndShow
 import com.foodordering.krishnafoods.user.util.vibrateDevice
 import com.foodordering.krishnafoods.user.viewmodel.FoodItem
 import com.foodordering.krishnafoods.user.viewmodel.FoodViewModel
+import com.foodordering.krishnafoods.user.viewmodel.SortOption
 import com.google.android.material.chip.Chip
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 class MenuFragment : Fragment() {
@@ -51,7 +59,7 @@ class MenuFragment : Fragment() {
     private companion object {
         const val CART_TAB_INDEX = 1
         const val GRID_SPAN = 2
-        const val GRID_SPACING_DP = 10
+        const val GRID_SPACING_DP = 12
         const val MAX_QUANTITY = 99
     }
 
@@ -60,6 +68,8 @@ class MenuFragment : Fragment() {
 
     private lateinit var bannerManager: BannerManager
     private lateinit var foodAdapter: FoodAdapter
+    private lateinit var dealAdapter: DealAdapter
+    private var gridDecoration: GridSpacingItemDecoration? = null
     private var isUpdatingChips = false
     private var isSyncingSearch = false
 
@@ -87,10 +97,12 @@ class MenuFragment : Fragment() {
         parentFragmentManager.setFragmentResultListener(
             FoodDetailDialogFragment.RESULT_KEY_CART_UPDATED,
             viewLifecycleOwner
-        ) { _, _ -> updateCartUI() }
+        ) { _, _ -> updateCartUI(CartManager.getCartItems()) }
 
         setupUI()
+        applyBottomDockInsets()
         setupObservers()
+        observeCart()
         loadData()
         AppUpdateHelper(requireActivity(), binding.root).checkForUpdate(updateLauncher)
     }
@@ -105,7 +117,7 @@ class MenuFragment : Fragment() {
         if (binding.heroViewPager.isVisible) {
             bannerManager.startAutoScroll()
         }
-        updateCartUI()
+        updateCartUI(CartManager.getCartItems())
     }
 
     override fun onPause() {
@@ -122,7 +134,9 @@ class MenuFragment : Fragment() {
         bannerManager.stopAutoScroll()
         bannerManager.detachPageCallback()
         binding.recyclerView.adapter = null
+        binding.dealsRecyclerView.adapter = null
         binding.heroViewPager.adapter = null
+        gridDecoration = null
         _binding = null
         super.onDestroyView()
     }
@@ -130,17 +144,29 @@ class MenuFragment : Fragment() {
     private fun setupUI() {
         foodAdapter = FoodAdapter(
             foodList = mutableListOf(),
-            onItemClick = { foodItem -> handleQuickAdd(foodItem) },
-            onQuickAddClick = { foodItem -> handleQuickAdd(foodItem) }
+            onItemClick = { foodItem -> showFoodDetailDialog(foodItem) },
+            onAddClick = { foodItem -> handleQuickAdd(foodItem) },
+            onQuantityChange = { foodItem, newQty -> handleQuantityChange(foodItem, newQty) }
+        )
+
+        dealAdapter = DealAdapter(
+            onItemClick = { foodItem -> showFoodDetailDialog(foodItem) },
+            onAddClick = { foodItem -> handleQuickAdd(foodItem) },
+            onQuantityChange = { foodItem, newQty -> handleQuantityChange(foodItem, newQty) }
         )
 
         val spacingPx = (GRID_SPACING_DP * resources.displayMetrics.density).roundToInt()
-        binding.recyclerView.apply {
-            layoutManager = GridLayoutManager(requireContext(), GRID_SPAN)
-            adapter = foodAdapter
-            addItemDecoration(GridSpacingItemDecoration(GRID_SPAN, spacingPx, true))
-            setHasFixedSize(false)
+        gridDecoration = GridSpacingItemDecoration(GRID_SPAN, spacingPx, true)
+
+        binding.dealsRecyclerView.apply {
+            layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+            adapter = dealAdapter
+            setHasFixedSize(true)
         }
+
+        binding.recyclerView.adapter = foodAdapter
+        binding.recyclerView.setHasFixedSize(false)
+        applyLayoutMode(foodViewModel.isGridView.value ?: true)
 
         // Restore search text if ViewModel already has one
         val existingQuery = foodViewModel.searchQuery.value.orEmpty()
@@ -148,14 +174,20 @@ class MenuFragment : Fragment() {
             isSyncingSearch = true
             binding.searchInput.setText(existingQuery)
             binding.searchInput.setSelection(existingQuery.length)
+            binding.btnClearSearch.isVisible = true
             isSyncingSearch = false
         }
 
         binding.searchInput.doAfterTextChanged { text ->
+            val value = text?.toString().orEmpty()
+            binding.btnClearSearch.isVisible = value.isNotEmpty()
             if (!isSyncingSearch) {
-                foodViewModel.setSearchQuery(text?.toString().orEmpty())
+                foodViewModel.setSearchQuery(value)
                 applyFilters()
             }
+        }
+        binding.btnClearSearch.setOnClickListener {
+            binding.searchInput.text?.clear()
         }
         binding.searchInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
@@ -175,7 +207,23 @@ class MenuFragment : Fragment() {
             applyFilters()
         }
 
-        binding.viewCartButton.setOnClickListener { navigateToCart() }
+        binding.btnSort.setOnClickListener { showSortMenu(it) }
+        binding.btnToggleView.setOnClickListener { foodViewModel.toggleViewMode() }
+        binding.viewCartBar.setOnClickListener { navigateToCart() }
+    }
+
+    private fun applyBottomDockInsets() {
+        val cartParams = binding.viewCartBar.layoutParams as ViewGroup.MarginLayoutParams
+        val initialCartBottom = cartParams.bottomMargin
+        val initialScrollBottom = binding.menuScrollView.paddingBottom
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val navBottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            cartParams.bottomMargin = initialCartBottom + navBottom
+            binding.viewCartBar.layoutParams = cartParams
+            binding.menuScrollView.updatePadding(bottom = initialScrollBottom + navBottom)
+            insets
+        }
     }
 
     private fun setupObservers() {
@@ -188,11 +236,72 @@ class MenuFragment : Fragment() {
             setupCategoryChips(categories)
         }
 
+        foodViewModel.sortOption.observe(viewLifecycleOwner) { option ->
+            binding.tvSortLabel.text = when (option) {
+                SortOption.NAME_ASC -> getString(R.string.sort)
+                SortOption.PRICE_LOW_TO_HIGH -> "Low–High"
+                SortOption.PRICE_HIGH_TO_LOW -> "High–Low"
+                SortOption.BIGGEST_DISCOUNT -> "Savings"
+                null -> getString(R.string.sort)
+            }
+            applyFilters()
+        }
+
+        foodViewModel.isGridView.observe(viewLifecycleOwner) { isGrid ->
+            applyLayoutMode(isGrid)
+        }
+
         foodViewModel.errorMessage.observe(viewLifecycleOwner) { errorMsg ->
             if (errorMsg != null && foodViewModel.foodItems.value.isNullOrEmpty()) {
                 showLoading(false)
                 showErrorState()
             }
+        }
+    }
+
+    private fun observeCart() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                CartManager.cartFlow.collect { items ->
+                    updateCartUI(items)
+                }
+            }
+        }
+    }
+
+    private fun applyLayoutMode(isGrid: Boolean) {
+        val rv = binding.recyclerView
+        gridDecoration?.let { rv.removeItemDecoration(it) }
+
+        if (isGrid) {
+            rv.layoutManager = GridLayoutManager(requireContext(), GRID_SPAN)
+            gridDecoration?.let { rv.addItemDecoration(it) }
+            binding.btnToggleView.setImageResource(R.drawable.ic_list_view_24)
+        } else {
+            rv.layoutManager = LinearLayoutManager(requireContext())
+            binding.btnToggleView.setImageResource(R.drawable.ic_grid_view_24)
+        }
+        foodAdapter.setGridMode(isGrid)
+    }
+
+    private fun showSortMenu(anchor: View) {
+        PopupMenu(requireContext(), anchor).apply {
+            menu.add(0, 1, 0, R.string.sort_name_asc)
+            menu.add(0, 2, 1, R.string.sort_price_low)
+            menu.add(0, 3, 2, R.string.sort_price_high)
+            menu.add(0, 4, 3, R.string.sort_discount)
+            setOnMenuItemClickListener { item ->
+                val option = when (item.itemId) {
+                    1 -> SortOption.NAME_ASC
+                    2 -> SortOption.PRICE_LOW_TO_HIGH
+                    3 -> SortOption.PRICE_HIGH_TO_LOW
+                    4 -> SortOption.BIGGEST_DISCOUNT
+                    else -> SortOption.NAME_ASC
+                }
+                foodViewModel.setSortOption(option)
+                true
+            }
+            show()
         }
     }
 
@@ -202,6 +311,7 @@ class MenuFragment : Fragment() {
     }
 
     private fun setBannerVisible(visible: Boolean) {
+        binding.bannerContainer.isVisible = visible
         binding.heroViewPager.isVisible = visible
         binding.dotsIndicator.isVisible = visible
     }
@@ -280,8 +390,9 @@ class MenuFragment : Fragment() {
             minHeight = (36 * resources.displayMetrics.density).roundToInt()
             chipBackgroundColor = ContextCompat.getColorStateList(ctx, R.color.kf_chip_bg)
             setTextColor(ContextCompat.getColorStateList(ctx, R.color.kf_chip_text))
-            chipStrokeColor = ContextCompat.getColorStateList(ctx, R.color.card_stroke_subtle)
+            chipStrokeColor = ContextCompat.getColorStateList(ctx, R.color.divider_subtle)
             chipStrokeWidth = strokeWidthPx
+            chipCornerRadius = 18 * resources.displayMetrics.density
             textSize = 13f
         }
     }
@@ -289,16 +400,31 @@ class MenuFragment : Fragment() {
     private fun applyFilters() {
         val allItems = foodViewModel.foodItems.value ?: return
         val filtered = foodViewModel.getFilteredItems()
-        val isFiltering = !foodViewModel.selectedCategory.value.isNullOrBlank() ||
+        val activeCategory = foodViewModel.selectedCategory.value
+        val isFiltering = !activeCategory.isNullOrBlank() ||
             foodViewModel.searchQuery.value.orEmpty().isNotBlank()
+
+        // Hot Deals carousel shows only while browsing unfiltered catalog
+        val deals = if (!isFiltering) foodViewModel.getDealItems() else emptyList()
+        dealAdapter.submitList(deals)
+        binding.dealsSection.isVisible = deals.isNotEmpty()
+
+        // Update section header count
+        val sectionName = activeCategory?.takeIf { it.isNotBlank() } ?: getString(R.string.all_products)
+        binding.catalogTitle.text = if (filtered.size == 1) {
+            getString(R.string.catalog_count_single, sectionName)
+        } else {
+            getString(R.string.catalog_count_format, sectionName, filtered.size)
+        }
 
         foodAdapter.updateList(filtered)
 
         when {
             filtered.isNotEmpty() -> {
                 binding.emptyStateView.isVisible = false
+                binding.catalogHeader.isVisible = true
                 binding.recyclerView.isVisible = true
-                updateCartUI()
+                updateCartUI(CartManager.getCartItems())
             }
             allItems.isEmpty() && foodViewModel.errorMessage.value != null -> {
                 showErrorState()
@@ -327,6 +453,7 @@ class MenuFragment : Fragment() {
         foodViewModel.clearFilters()
         isSyncingSearch = true
         binding.searchInput.text?.clear()
+        binding.btnClearSearch.isVisible = false
         isSyncingSearch = false
         setupCategoryChips(foodViewModel.categories.value.orEmpty())
         applyFilters()
@@ -345,28 +472,49 @@ class MenuFragment : Fragment() {
         }
 
         try {
-            requireContext().vibrateDevice(35)
+            requireContext().vibrateDevice(30)
             CartManager.addToCart(requireContext(), foodItem.copy(quantity = 1))
-            updateCartUI()
-            Toast.makeText(
-                requireContext(),
-                getString(R.string.item_added_to_cart, foodItem.name, 1),
-                Toast.LENGTH_SHORT
-            ).show()
         } catch (_: Exception) {
             Toast.makeText(requireContext(), R.string.failed_to_add_to_cart, Toast.LENGTH_SHORT).show()
         }
     }
 
-    private fun updateCartUI() {
-        val items = CartManager.getCartItems()
+    private fun handleQuantityChange(foodItem: FoodItem, newQty: Int) {
+        if (foodItem.id.isBlank()) return
+        if (newQty > MAX_QUANTITY) {
+            Toast.makeText(requireContext(), R.string.max_quantity_reached, Toast.LENGTH_SHORT).show()
+            return
+        }
+        requireContext().vibrateDevice(25)
+        CartManager.updateItemQuantity(requireContext(), foodItem.id, newQty)
+    }
+
+    private fun updateCartUI(items: List<FoodItem>) {
+        if (_binding == null) return
+
+        // Sync inline ADD / stepper controls across both adapters
+        val qtyMap = items.associate { it.id to it.quantity }
+        foodAdapter.updateCartQuantities(qtyMap)
+        dealAdapter.updateCartQuantities(qtyMap)
+
         val totalQty = items.sumOf { it.quantity }
+        val totalPrice = items.sumOf { it.effectivePrice * it.quantity }
+        val totalSavings = items.sumOf {
+            if (it.hasValidOffer) (it.originalPrice - it.offerPrice) * it.quantity else 0
+        }
 
         if (totalQty > 0) {
-            binding.viewCartButton.text = getString(R.string.view_cart_count, totalQty)
-            binding.viewCartButton.slideUpAndShow()
+            binding.cartBarCount.text = totalQty.toString()
+            binding.cartBarSummary.text = getString(R.string.price_format, totalPrice)
+            if (totalSavings > 0) {
+                binding.cartBarSaving.text = getString(R.string.save_amount_format, totalSavings)
+                binding.cartBarSaving.isVisible = true
+            } else {
+                binding.cartBarSaving.isVisible = false
+            }
+            binding.viewCartBar.slideUpAndShow()
         } else {
-            binding.viewCartButton.slideDownAndHide()
+            binding.viewCartBar.slideDownAndHide()
         }
     }
 
@@ -383,11 +531,13 @@ class MenuFragment : Fragment() {
     private fun showLoading(isLoading: Boolean) {
         binding.loadingAnimation.isVisible = isLoading
         if (isLoading) {
+            binding.catalogHeader.isVisible = false
+            binding.dealsSection.isVisible = false
             binding.recyclerView.isVisible = false
             binding.emptyStateView.isVisible = false
         } else {
             binding.loadingAnimation.cancelAnimation()
-            updateCartUI()
+            updateCartUI(CartManager.getCartItems())
         }
     }
 
@@ -409,6 +559,7 @@ class MenuFragment : Fragment() {
         actionLabel: String?,
         action: (() -> Unit)?
     ) {
+        binding.dealsSection.isVisible = false
         binding.recyclerView.isVisible = false
         binding.emptyStateView.isVisible = true
         binding.emptyStateTitle.text = title

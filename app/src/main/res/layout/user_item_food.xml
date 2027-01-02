@@ -9,20 +9,23 @@
     android:layout_height="wrap_content"
     android:clickable="true"
     android:focusable="true"
-    android:layout_marginBottom="2dp"
-    app:cardUseCompatPadding="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="1dp"
+    app:cardUseCompatPadding="false"
     app:rippleColor="@color/brand_primary_soft"
-    android:foreground="?attr/selectableItemBackground">
+    app:strokeColor="@color/divider_subtle"
+    app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingBottom="@dimen/space_md">
+        android:paddingBottom="10dp">
 
         <ImageView
             android:id="@+id/foodImage"
             android:layout_width="0dp"
-            android:layout_height="148dp"
+            android:layout_height="136dp"
             android:background="@color/image_placeholder_bg"
             android:contentDescription="@string/food_image_description"
             android:scaleType="centerCrop"
@@ -39,10 +42,10 @@
             android:layout_marginTop="8dp"
             android:background="@drawable/bg_discount_badge"
             android:elevation="2dp"
-            android:paddingHorizontal="8dp"
+            android:paddingHorizontal="7dp"
             android:paddingVertical="3dp"
             android:textColor="@color/status_delivered_text"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="@id/foodImage"
@@ -54,30 +57,28 @@
             android:id="@+id/foodWeight"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
+            android:layout_marginStart="8dp"
             android:layout_marginBottom="8dp"
-            android:background="@drawable/rounded_white_background"
+            android:background="@drawable/bg_weight_pill"
             android:elevation="2dp"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="3dp"
+            android:paddingHorizontal="7dp"
+            android:paddingVertical="2dp"
             android:textColor="@color/text_primary"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@id/foodImage"
-            app:layout_constraintEnd_toEndOf="@id/foodImage"
+            app:layout_constraintStart_toStartOf="@id/foodImage"
             tools:text="500g" />
 
         <TextView
             android:id="@+id/foodCategory"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_sm"
-            android:layout_marginTop="12dp"
+            android:layout_marginHorizontal="10dp"
+            android:layout_marginTop="8dp"
             android:ellipsize="end"
             android:letterSpacing="0.03"
             android:maxLines="1"
-            android:gravity="start"
-            android:textAllCaps="false"
             android:textColor="@color/text_secondary"
             android:textSize="10sp"
             android:textStyle="bold"
@@ -90,16 +91,16 @@
             android:id="@+id/foodName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_sm"
+            android:layout_marginHorizontal="10dp"
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
+            android:gravity="start|top"
             android:lineSpacingExtra="1dp"
             android:maxLines="2"
             android:minLines="2"
-            android:gravity="start|center_vertical"
             android:textColor="@color/text_primary"
-            android:textSize="15sp"
+            android:textSize="14sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/foodCategory"
@@ -109,12 +110,12 @@
             android:id="@+id/priceColumn"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_sm"
-            android:layout_marginTop="10dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="8dp"
             android:layout_marginEnd="6dp"
             android:orientation="vertical"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/quickAddButton"
+            app:layout_constraintEnd_toStartOf="@id/actionContainer"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/foodName">
 
@@ -123,8 +124,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-black"
-                android:textColor="@color/price_accent"
-                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
                 tools:text="₹120" />
 
             <TextView
@@ -132,31 +133,78 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 tools:text="₹150" />
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/quickAddButton"
-            style="@style/Widget.Material3.Button.IconButton.Filled"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="@dimen/space_sm"
-            android:backgroundTint="@color/brand_primary"
-            android:contentDescription="@string/add_to_cart"
-            android:insetLeft="0dp"
-            android:insetTop="0dp"
-            android:insetRight="0dp"
-            android:insetBottom="0dp"
-            app:cornerRadius="12dp"
-            app:icon="@drawable/ic_add_24"
-            app:iconGravity="textStart"
-            app:iconPadding="0dp"
-            app:iconSize="20dp"
-            app:iconTint="@color/white"
+        <!-- Blinkit/Zepto style ADD pill -> inline stepper -->
+        <FrameLayout
+            android:id="@+id/actionContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginEnd="10dp"
             app:layout_constraintBottom_toBottomOf="@id/priceColumn"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/priceColumn" />
+            app:layout_constraintTop_toTopOf="@id/priceColumn">
+
+            <TextView
+                android:id="@+id/btnAdd"
+                android:layout_width="70dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_add_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:letterSpacing="0.04"
+                android:text="@string/action_add"
+                android:textColor="@color/brand_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/stepperContainer"
+                android:layout_width="82dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_stepper_pill"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <ImageButton
+                    android:id="@+id/btnMinus"
+                    android:layout_width="28dp"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/decrease_quantity"
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_remove_24"
+                    app:tint="@color/white" />
+
+                <TextView
+                    android:id="@+id/tvQuantity"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:textColor="@color/white"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="2" />
+
+                <ImageButton
+                    android:id="@+id/btnPlus"
+                    android:layout_width="28dp"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/increase_quantity"
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_add_24"
+                    app:tint="@color/white" />
+            </LinearLayout>
+        </FrameLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

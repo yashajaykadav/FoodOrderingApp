@@ -72,7 +72,9 @@ class AddItemViewModel(application: Application) : AndroidViewModel(application)
         weight: String,
         imageUri: Uri?
     ) {
-        if (name.isBlank() || origPrice == null || offPrice == null || category.isBlank() || weight.isBlank()) {
+        if (_isLoading.value == true) return
+
+        if (name.isBlank() || origPrice == null || category.isBlank() || weight.isBlank()) {
             _statusMessage.value = Result.failure(Exception("Please fill all fields"))
             return
         }
@@ -80,7 +82,7 @@ class AddItemViewModel(application: Application) : AndroidViewModel(application)
             _statusMessage.value = Result.failure(Exception("Original price must be greater than zero"))
             return
         }
-        if (offPrice <= 0 || offPrice > origPrice) {
+        if (offPrice != null && (offPrice <= 0 || offPrice > origPrice)) {
             _statusMessage.value = Result.failure(Exception("Offer price must be positive and not exceed original price"))
             return
         }
@@ -110,7 +112,7 @@ class AddItemViewModel(application: Application) : AndroidViewModel(application)
                 val foodItem = hashMapOf<String, Any>(
                     "name" to name,
                     "originalPrice" to origPrice,
-                    "offerPrice" to offPrice,
+                    "offerPrice" to (offPrice ?: origPrice),
                     "category" to category,
                     "weight" to weight,
                     "imageUrl" to imageUrl,

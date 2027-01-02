@@ -20,6 +20,11 @@
         <item name="colorError">@color/colorError</item>
         <item name="colorSurface">@color/surface_card</item>
         <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceContainerLowest">@color/white</item>
+        <item name="colorSurfaceContainerLow">@color/white</item>
+        <item name="colorSurfaceContainer">@color/white</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_tinted</item>
+        <item name="elevationOverlayEnabled">false</item>
         <!-- Ignored on API 35+ where edge-to-edge is enforced -->
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
@@ -37,6 +42,11 @@
 
     <style name="Theme.KrishnaFoods.login" parent="Theme.KrishnaFoods">
         <item name="android:statusBarColor">@color/google_blue</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.KrishnaFoods.signin" parent="Theme.KrishnaFoods">
+        <item name="android:statusBarColor">@color/brand_primary</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 

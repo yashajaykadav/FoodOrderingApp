@@ -39,6 +39,7 @@ class ProfileSetupActivity : AppCompatActivity() {
 
         setupWindowInsets()
         setupListeners()
+        loadExistingProfile()
     }
 
     private fun setupWindowInsets() {
@@ -57,7 +58,7 @@ class ProfileSetupActivity : AppCompatActivity() {
     private fun setupListeners() {
         val intentName = intent.getStringExtra("USER_NAME")
         if (!intentName.isNullOrEmpty()) {
-            binding.textViewSubtitle.text = getString(R.string.welcome_message, intentName)
+            binding.textViewTitle.text = getString(R.string.profile_welcome, intentName)
         }
 
         binding.btnSave.setOnClickListener {
@@ -65,43 +66,82 @@ class ProfileSetupActivity : AppCompatActivity() {
         }
     }
 
+    private fun loadExistingProfile() {
+        val user = auth.currentUser ?: return
+        val intentName = intent.getStringExtra("USER_NAME")
+        val intentEmail = intent.getStringExtra("USER_EMAIL")
+
+        binding.editTextName.setText(intentName?.takeIf { it.isNotBlank() } ?: user.displayName)
+
+        firestore.collection("users").document(user.uid).get()
+            .addOnSuccessListener { document ->
+                if (isDestroyed || isFinishing) return@addOnSuccessListener
+                if (!document.exists()) return@addOnSuccessListener
+
+                binding.editTextName.setText(document.getString("name")?.takeIf { it.isNotBlank() }
+                    ?: intentName?.takeIf { it.isNotBlank() }
+                    ?: user.displayName)
+                binding.editTextContact.setText(document.getString("contact"))
+                binding.editTextShopName.setText(document.getString("shopName"))
+                binding.editTextAddress.setText(document.getString("address"))
+
+                if (binding.editTextName.text.isNullOrBlank() && !intentEmail.isNullOrBlank()) {
+                    binding.editTextName.requestFocus()
+                }
+            }
+            .addOnFailureListener {
+                if (!isDestroyed && !isFinishing) {
+                    showToast(getString(R.string.profile_load_failed))
+                }
+            }
+    }
+
     private fun validateAndSave() {
+        val name = binding.editTextName.text.toString().trim()
         val contact = binding.editTextContact.text.toString().trim()
         val shopName = binding.editTextShopName.text.toString().trim()
         val address = binding.editTextAddress.text.toString().trim()
         val authPhone = auth.currentUser?.phoneNumber ?: ""
 
+        binding.layoutName.error = null
         binding.layoutContact.error = null
         binding.layoutShopName.error = null
         binding.layoutAddress.error = null
 
         var isValid = true
 
-        if (contact.isEmpty() && authPhone.isEmpty()) {
-            binding.layoutContact.error = "Phone number is required"
+        if (name.length < 2) {
+            binding.layoutName.error = getString(R.string.name_required)
+            if (isValid) binding.editTextName.requestFocus()
+            isValid = false
+        }
+
+        val normalizedAuthPhone = authPhone.filter(Char::isDigit).takeLast(10)
+        if (contact.isEmpty() && normalizedAuthPhone.isEmpty()) {
+            binding.layoutContact.error = getString(R.string.phone_required)
             isValid = false
         } else if (contact.isNotEmpty() && !contact.matches(Regex("^[0-9]{10}$"))) {
-            binding.layoutContact.error = "Enter a valid 10-digit number"
+            binding.layoutContact.error = getString(R.string.phone_invalid)
             isValid = false
         }
 
         if (shopName.length < 3) {
-            binding.layoutShopName.error = "Shop name must be at least 3 characters"
+            binding.layoutShopName.error = getString(R.string.shop_name_invalid)
             isValid = false
         }
 
         if (address.length < 10) {
-            binding.layoutAddress.error = "Please provide a complete address"
+            binding.layoutAddress.error = getString(R.string.address_invalid)
             isValid = false
         }
 
         if (isValid) {
-            val finalContact = contact.ifEmpty { authPhone }
-            saveToFirestore(shopName, address, finalContact)
+            val finalContact = contact.ifEmpty { normalizedAuthPhone }
+            saveToFirestore(name, shopName, address, finalContact)
         }
     }
 
-    private fun saveToFirestore(shop: String, address: String, contact: String) {
+    private fun saveToFirestore(name: String, shop: String, address: String, contact: String) {
         val user = auth.currentUser ?: return
         setLoading(true)
 
@@ -111,7 +151,7 @@ class ProfileSetupActivity : AppCompatActivity() {
 
         userRef.get().addOnSuccessListener { document ->
 
-            val safeName = user.displayName ?: intent.getStringExtra("USER_NAME") ?: "Unknown"
+            val safeName = name.ifBlank { user.displayName ?: intent.getStringExtra("USER_NAME") ?: "Customer" }
             val safeEmail = user.email ?: ""
 
             val userData = hashMapOf<String, Any>(
@@ -137,14 +177,14 @@ class ProfileSetupActivity : AppCompatActivity() {
                 .addOnSuccessListener {
                     if (!isDestroyed) {
                         setLoading(false)
-                        showToast("Profile Setup Complete!")
+                        showToast(getString(R.string.profile_setup_complete))
                         navigateToHome()
                     }
                 }
                 .addOnFailureListener { e ->
                     if (!isDestroyed) {
                         setLoading(false)
-                        showToast("Error: ${e.localizedMessage}")
+                        showToast(getString(R.string.profile_save_failed))
                     }
                 }
         }.addOnFailureListener { e ->
@@ -155,6 +195,7 @@ class ProfileSetupActivity : AppCompatActivity() {
 
     private fun setLoading(isLoading: Boolean) {
         binding.btnSave.isEnabled = !isLoading
+        binding.formContainer.isEnabled = !isLoading
         binding.btnSave.text = if (isLoading) "" else getString(R.string.save_profile)
         binding.lottieLoading.visibility = if (isLoading) View.VISIBLE else View.GONE
     }

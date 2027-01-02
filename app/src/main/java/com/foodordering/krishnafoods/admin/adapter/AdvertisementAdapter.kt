@@ -36,6 +36,13 @@ class AdvertisementAdapter(
             // Click Listeners
             binding.root.setOnClickListener { onActionClick(ad, "edit") }
             binding.btnDelete.setOnClickListener { onActionClick(ad, "delete") }
+            binding.switchActive.setOnCheckedChangeListener(null)
+            binding.switchActive.isChecked = ad.isActive
+            binding.switchActive.text = if (ad.isActive) "Active" else "Hidden"
+            binding.switchActive.setOnCheckedChangeListener { _, isChecked ->
+                binding.switchActive.text = if (isChecked) "Active" else "Hidden"
+                onActionClick(ad, "toggle")
+            }
         }
     }
 

@@ -15,6 +15,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.foodordering.krishnafoods.R
 import com.foodordering.krishnafoods.admin.adapter.OrderAdapter
+import com.foodordering.krishnafoods.admin.util.showOrderDetailsBottomSheet
 import com.foodordering.krishnafoods.admin.viewmodel.DeliveredOrdersViewModel
 import com.foodordering.krishnafoods.core.util.EndlessScrollListener
 import com.foodordering.krishnafoods.core.util.applyEdgeToEdge
@@ -52,9 +53,16 @@ class DeliveredOrdersActivity : AppCompatActivity() {
     private fun setupRecyclerView() {
         val layoutManager = LinearLayoutManager(this)
 
-        adapter = OrderAdapter(mutableListOf(), this) { _, _, _ ->
-            // Delivered orders typically don't require Accept/Reject actions.
-        }
+        adapter = OrderAdapter(
+            orderList = mutableListOf(),
+            context = this,
+            onAction = { _, _, _ ->
+                // Delivered orders typically don't require Accept/Reject actions.
+            },
+            onItemClick = { order ->
+                showOrderDetailsBottomSheet(this, order) { _, _, _ -> }
+            }
+        )
 
         // Reuse the EndlessScrollListener module
         scrollListener = EndlessScrollListener(layoutManager) {

@@ -31,8 +31,11 @@ class OrderSuccessActivity : AppCompatActivity() {
         setContentView(binding.root)
         supportActionBar?.hide()
 
-        playSound(R.raw.order_confirmation)
-        vibrateDevice(500)
+        // Play only on first creation, not again after rotation/config change
+        if (savedInstanceState == null) {
+            playSound(R.raw.order_confirmation)
+            vibrateDevice(500)
+        }
 
         setupWindowInsets()
         displayOrderDetails()
@@ -54,7 +57,7 @@ class OrderSuccessActivity : AppCompatActivity() {
     }
 
     private fun displayOrderDetails() {
-        val orderId = intent.getStringExtra("orderId") ?: "Unknown"
+        val orderId = intent.getStringExtra("orderId") ?: getString(R.string.unknown)
 
         val totalAmountDouble = intent.getDoubleExtra("totalAmount", 0.0)
         val totalAmountInt = kotlin.math.round(totalAmountDouble).toInt()

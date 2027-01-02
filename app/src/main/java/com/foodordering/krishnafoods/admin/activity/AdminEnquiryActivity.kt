@@ -15,10 +15,13 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.foodordering.krishnafoods.R
 import com.foodordering.krishnafoods.admin.adapter.EnquiryAdapter
 import com.foodordering.krishnafoods.core.viewmodel.EnquiryCoreViewModel
 import com.foodordering.krishnafoods.databinding.AdminActivityEnquiryBinding
+import com.foodordering.krishnafoods.core.model.Enquiry
 import com.foodordering.krishnafoods.user.util.showToast
 
 class AdminEnquiryActivity : AppCompatActivity() {
@@ -26,6 +29,11 @@ class AdminEnquiryActivity : AppCompatActivity() {
     private val viewModel: EnquiryCoreViewModel by viewModels()
     private lateinit var binding: AdminActivityEnquiryBinding
     private lateinit var adapter: EnquiryAdapter
+    private var allEnquiries: List<Enquiry> = emptyList()
+    private var selectedFilter = EnquiryFilter.ALL
+    private var searchQuery = ""
+
+    private enum class EnquiryFilter { ALL, UNREAD, REPLIED }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,10 +73,33 @@ class AdminEnquiryActivity : AppCompatActivity() {
 
         adapter = EnquiryAdapter { enquiry, replyText ->
             if (replyText.isBlank()) {
-                showToast("Reply cannot be empty")
+                showToast(getString(R.string.reply_empty_error))
             } else {
                 viewModel.sendReply(enquiry, replyText)
             }
+        }
+
+        binding.searchViewEnquiries.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                searchQuery = query.orEmpty().trim()
+                applyEnquiryFilter()
+                return true
+            }
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                searchQuery = newText.orEmpty().trim()
+                applyEnquiryFilter()
+                return true
+            }
+        })
+
+        binding.chipGroupEnquiryFilter.setOnCheckedStateChangeListener { _, checkedIds ->
+            selectedFilter = when (checkedIds.firstOrNull()) {
+                binding.chipEnquiryUnread.id -> EnquiryFilter.UNREAD
+                binding.chipEnquiryReplied.id -> EnquiryFilter.REPLIED
+                else -> EnquiryFilter.ALL
+            }
+            applyEnquiryFilter()
         }
 
         binding.recyclerViewEnquiries.apply {
@@ -80,7 +111,8 @@ class AdminEnquiryActivity : AppCompatActivity() {
 
     private fun setupObservers() {
         viewModel.enquiries.observe(this) { list ->
-            adapter.submitList(list)
+            allEnquiries = list.sortedByDescending { it.timestamp }
+            applyEnquiryFilter()
         }
 
         viewModel.loading.observe(this) { isLoading ->
@@ -93,5 +125,27 @@ class AdminEnquiryActivity : AppCompatActivity() {
                 viewModel.clearMessage()
             }
         }
+    }
+
+    private fun applyEnquiryFilter() {
+        val normalizedQuery = searchQuery.lowercase()
+        val filtered = allEnquiries.filter { enquiry ->
+            val matchesFilter = when (selectedFilter) {
+                EnquiryFilter.ALL -> true
+                EnquiryFilter.UNREAD -> enquiry.reply.isBlank()
+                EnquiryFilter.REPLIED -> enquiry.reply.isNotBlank()
+            }
+
+            val matchesSearch = normalizedQuery.isEmpty() ||
+                enquiry.userName.lowercase().contains(normalizedQuery) ||
+                enquiry.message.lowercase().contains(normalizedQuery) ||
+                enquiry.reply.lowercase().contains(normalizedQuery)
+
+            matchesFilter && matchesSearch
+        }
+
+        adapter.submitList(filtered)
+        binding.emptyStateEnquiries.isVisible =
+            !(viewModel.loading.value ?: false) && filtered.isEmpty()
     }
 }

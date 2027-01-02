@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface_page">#121212</color>
+    <color name="surface_card">#1E1E1E</color>
+    <color name="surface_tinted">#292929</color>
+    <color name="text_primary">#F5F5F5</color>
+    <color name="text_secondary">#B7BDC4</color>
+    <color name="textPrimary">#F5F5F5</color>
+    <color name="textSecondary">#B7BDC4</color>
+    <color name="colorTextPrimary">#F5F5F5</color>
+    <color name="card_stroke_subtle">#343434</color>
+    <color name="divider_subtle">#343434</color>
+    <color name="image_placeholder_bg">#292929</color>
+    <color name="cardBackground">#1E1E1E</color>
+    <color name="brand_primary_soft">#3A2424</color>
+</resources>

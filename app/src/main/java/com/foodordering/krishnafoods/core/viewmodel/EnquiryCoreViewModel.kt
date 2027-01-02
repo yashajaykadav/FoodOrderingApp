@@ -21,23 +21,30 @@ class EnquiryCoreViewModel : ViewModel() {
     private val _loading = MutableLiveData(false)
     val loading: LiveData<Boolean> = _loading
 
+    private val _sending = MutableLiveData(false)
+    val sending: LiveData<Boolean> = _sending
+
+    private val _error = MutableLiveData<String?>()
+    val error: LiveData<String?> = _error
+
     private val _message = MutableLiveData<String?>()
     val message: LiveData<String?> = _message
 
     private val userCache = mutableMapOf<String, String>()
     private var listener: ListenerRegistration? = null
+    private var lastUserId: String? = null
 
     /**
      * UNIFIED LISTENER
      * - Pass `userId` for USER MODE (Only sees own chat)
      * - Pass `null` for ADMIN MODE (Sees everyone's chats)
      */
-    // In EnquiryCoreViewModel.kt
-
     fun startListening(userId: String? = null) {
         listener?.remove()
+        lastUserId = userId
 
         _loading.value = true
+        _error.value = null
 
         val query = if (userId == null) {
             EnquiryRepository.getAdminEnquiriesQuery()
@@ -49,21 +56,20 @@ class EnquiryCoreViewModel : ViewModel() {
             _loading.value = false
 
             if (e != null) {
-                // -----------------------------------------------------------
-                // ADD THIS: Print the full error to Logcat
-                // -----------------------------------------------------------
                 android.util.Log.e("EnquiryError", "------------------------------------------------")
                 android.util.Log.e("EnquiryError", "FIREBASE ERROR: ${e.localizedMessage}")
                 android.util.Log.e("EnquiryError", "If this is a link, CLICK IT ---> ${e.message}")
                 android.util.Log.e("EnquiryError", "------------------------------------------------")
 
-                _message.value = "Error: ${e.localizedMessage}"
+                val errText = e.localizedMessage ?: "Unknown error"
+                _error.value = errText
+                _message.value = "Error: $errText"
                 return@addSnapshotListener
             }
 
             if (snapshots == null) return@addSnapshotListener
+            _error.value = null
 
-            // ... rest of your parsing logic ...
             val list = snapshots.documents.mapNotNull { doc ->
                 val parentUserId = doc.reference.parent.parent?.id ?: userId ?: return@mapNotNull null
                 doc.toObject(Enquiry::class.java)?.copy(
@@ -80,23 +86,39 @@ class EnquiryCoreViewModel : ViewModel() {
             }
         }
     }
+
+    fun retryListening() {
+        startListening(lastUserId)
+    }
+
     /**
      * USER: Send a Message
      */
-    fun sendEnquiry(userId: String, message: String) {
+    fun sendEnquiry(
+        userId: String,
+        message: String,
+        onSuccess: (() -> Unit)? = null,
+        onFailure: ((String) -> Unit)? = null
+    ) {
         if (message.isBlank()) return
+        if (_sending.value == true) return
 
-        // Optional: Keep loading silent or show it
-        // _loading.value = true
+        _sending.value = true
         EnquiryRepository.sendEnquiry(
             userId,
             message,
             onSuccess = {
-                // _loading.value = false
+                _sending.value = false
+                onSuccess?.invoke()
             },
             onFailure = { e ->
-                // _loading.value = false
-                _message.value = "Failed to send: ${e.localizedMessage}"
+                _sending.value = false
+                val errText = e.localizedMessage ?: "Unable to send message"
+                if (onFailure != null) {
+                    onFailure.invoke(errText)
+                } else {
+                    _message.value = "Failed to send: $errText"
+                }
             }
         )
     }

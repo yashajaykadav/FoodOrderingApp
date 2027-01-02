@@ -41,6 +41,9 @@ class ManageAdvertisementActivity : AppCompatActivity() {
         uri?.let {
             selectedUri = it
             binding.ivAdImage.setImageURI(it)
+            binding.pickerEmptyState.visibility = View.GONE
+            binding.btnRemoveImage.visibility = View.VISIBLE
+            updateUploadButton()
         }
     }
 
@@ -64,7 +67,11 @@ class ManageAdvertisementActivity : AppCompatActivity() {
         binding.apply {
             toolbar.setNavigationOnClickListener { finish() }
 
-            btnSelectImage.setOnClickListener { imagePicker.launch("image/*") }
+            adPicker.setOnClickListener { imagePicker.launch("image/*") }
+
+            btnRemoveImage.setOnClickListener {
+                resetForm()
+            }
 
             btnAddAd.setOnClickListener {
                 viewModel.saveAdvertisement(selectedUri, currentAdId, currentUrl)
@@ -77,6 +84,7 @@ class ManageAdvertisementActivity : AppCompatActivity() {
             when (action) {
                 "edit" -> fillFormForEdit(ad)
                 "delete" -> confirmDelete(ad)
+                "toggle" -> viewModel.setAdvertisementActive(ad.id, ad.isActive)
             }
         }
         binding.rvAdvertisements.apply {
@@ -93,13 +101,16 @@ class ManageAdvertisementActivity : AppCompatActivity() {
                     viewModel.ads.collectLatest { ads ->
                         adapter.submitList(ads)
                         binding.tvEmptyState.visibility = if (ads.isEmpty()) View.VISIBLE else View.GONE
+                        val liveCount = ads.count { it.isActive }
+                        binding.tvLiveCount.text = "$liveCount Live"
                     }
                 }
 
                 // Observe Loading State
                 launch {
                     viewModel.isLoading.collectLatest { loading ->
-                        binding.btnAddAd.isEnabled = !loading
+                        binding.progressBar.visibility = if (loading) View.VISIBLE else View.GONE
+                        binding.btnAddAd.isEnabled = !loading && (selectedUri != null || currentUrl != null)
                         binding.btnAddAd.text = if (loading) "Processing..." else
                             (if (currentAdId == null) "Upload Advertisement" else "Update Advertisement")
                     }
@@ -128,9 +139,18 @@ class ManageAdvertisementActivity : AppCompatActivity() {
         currentUrl = ad.imageUrl
         selectedUri = null // Reset selected local file
 
-        binding.ivAdImage.loadUrl(ad.imageUrl) // Using your extension
-        binding.btnAddAd.text = "Update Advertisement"
+        binding.ivAdImage.loadUrl(ad.imageUrl)
+        binding.pickerEmptyState.visibility = View.GONE
+        binding.btnRemoveImage.visibility = View.VISIBLE
+        updateUploadButton()
         binding.scrollView.scrollTo(0, 0)
+    }
+
+    private fun updateUploadButton() {
+        val canUpload = selectedUri != null || currentUrl != null
+        binding.btnAddAd.isEnabled = canUpload
+        binding.btnAddAd.text = if (currentAdId == null)
+            "Upload Advertisement" else "Update Advertisement"
     }
 
     private fun confirmDelete(ad: Advertisement) {
@@ -146,7 +166,10 @@ class ManageAdvertisementActivity : AppCompatActivity() {
         currentAdId = null
         currentUrl = null
         selectedUri = null
-        binding.ivAdImage.setImageResource(R.drawable.default_img)
-        binding.btnAddAd.text = "Upload Advertisement"
+        binding.ivAdImage.setImageDrawable(null)
+        binding.ivAdImage.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.dashed_border)
+        binding.pickerEmptyState.visibility = View.VISIBLE
+        binding.btnRemoveImage.visibility = View.GONE
+        updateUploadButton()
     }
 }

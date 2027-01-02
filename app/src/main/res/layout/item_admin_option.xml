@@ -5,7 +5,7 @@
     style="@style/Kf.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="6dp"
+    android:layout_margin="5dp"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground">
@@ -14,14 +14,15 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingVertical="16dp"
-        android:paddingHorizontal="10dp"
+        android:minHeight="112dp"
+        android:paddingVertical="14dp"
+        android:paddingHorizontal="12dp"
         android:gravity="center">
 
         <ImageView
             android:id="@+id/ivOptionIcon"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:padding="6dp"
             android:background="@drawable/bg_icon_circle"
             android:src="@drawable/ic_food"
@@ -33,7 +34,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/manage_items"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold"
             android:textColor="@color/text_primary"
             android:gravity="center"

@@ -3,62 +3,379 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootEnquiry"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface_page"
     tools:context=".user.activity.UserEnquiryActivity">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/btnToolbar"
-        style="@style/Kf.Toolbar"
+    <!-- Gradient Support Header (flows behind status bar) -->
+    <LinearLayout
+        android:id="@+id/headerBar"
         android:layout_width="0dp"
-        android:layout_height="?attr/actionBarSize"
-        app:title="Send Your Enquiry"
-        app:navigationIcon="@drawable/ic_arrow_back"
-        app:layout_constraintTop_toTopOf="parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/toolbar_gradient"
+        android:elevation="@dimen/toolbar_elevation"
+        android:gravity="center_vertical"
+        android:minHeight="?attr/actionBarSize"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
 
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
+            android:padding="10dp"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/white" />
+
+        <FrameLayout
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_drawer_role_badge">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chat_24"
+                app:tint="@color/white" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingVertical="10dp">
+
+            <TextView
+                android:id="@+id/tvHeaderTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/enquiry_header_title"
+                android:textColor="@color/white"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvHeaderSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/enquiry_header_subtitle"
+                android:textColor="#E6FFFFFF"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Chat Thread -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewEnquiries"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
-        android:paddingVertical="12dp"
-        android:paddingHorizontal="8dp"
-        android:scrollbars="vertical"
         android:overScrollMode="never"
-        app:layout_constraintTop_toBottomOf="@id/btnToolbar"
-        app:layout_constraintBottom_toTopOf="@id/inputLayout" />
+        android:paddingHorizontal="12dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="16dp"
+        android:scrollbars="vertical"
+        app:layout_constraintBottom_toTopOf="@id/inputDivider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/headerBar"
+        tools:listitem="@layout/item_enquiry_message" />
 
+    <!-- Initial Loading State -->
+    <LinearLayout
+        android:id="@+id/initialLoadingView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/inputDivider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/headerBar">
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:indeterminate="true"
+            app:indicatorColor="@color/brand_primary"
+            app:indicatorSize="32dp"
+            app:trackThickness="3dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/enquiry_initial_loading"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- Error + Retry State -->
+    <LinearLayout
+        android:id="@+id/errorStateEnquiries"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="32dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/inputDivider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/headerBar">
+
+        <FrameLayout
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_support_badge">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_info_24"
+                app:tint="@color/brand_primary" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/enquiry_load_error"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvErrorHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:text="@string/enquiry_load_error_hint"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRetry"
+            style="@style/Kf.Button.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:minHeight="40dp"
+            android:paddingHorizontal="20dp"
+            android:text="@string/enquiry_retry" />
+    </LinearLayout>
+
+    <!-- Empty State with Quick Topic Chips -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/emptyStateEnquiries"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/inputDivider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/headerBar"
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingHorizontal="28dp"
+            android:paddingVertical="24dp">
+
+            <FrameLayout
+                android:layout_width="68dp"
+                android:layout_height="68dp"
+                android:background="@drawable/bg_support_badge">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chat_24"
+                    app:tint="@color/brand_primary" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/enquiry_empty_title"
+                android:textColor="@color/text_primary"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:lineSpacingExtra="2dp"
+                android:text="@string/enquiry_empty_subtitle"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupQuickPrompts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingVertical="4dp">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipQuickBulk"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/enquiry_quick_bulk_label"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    app:chipBackgroundColor="@color/surface_card"
+                    app:chipCornerRadius="20dp"
+                    app:chipStrokeColor="@color/divider_subtle"
+                    app:chipStrokeWidth="1dp"
+                    app:rippleColor="@color/brand_primary_soft" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipQuickDelivery"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/enquiry_quick_delivery_label"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    app:chipBackgroundColor="@color/surface_card"
+                    app:chipCornerRadius="20dp"
+                    app:chipStrokeColor="@color/divider_subtle"
+                    app:chipStrokeWidth="1dp"
+                    app:rippleColor="@color/brand_primary_soft" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipQuickStock"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/enquiry_quick_stock_label"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    app:chipBackgroundColor="@color/surface_card"
+                    app:chipCornerRadius="20dp"
+                    app:chipStrokeColor="@color/divider_subtle"
+                    app:chipStrokeWidth="1dp"
+                    app:rippleColor="@color/brand_primary_soft" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipQuickOrder"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/enquiry_quick_order_label"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    app:chipBackgroundColor="@color/surface_card"
+                    app:chipCornerRadius="20dp"
+                    app:chipStrokeColor="@color/divider_subtle"
+                    app:chipStrokeWidth="1dp"
+                    app:rippleColor="@color/brand_primary_soft" />
+            </com.google.android.material.chip.ChipGroup>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Scroll-to-bottom floating pill -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/btnScrollToBottom"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="12dp"
+        android:clickable="true"
+        android:contentDescription="@string/enquiry_scroll_bottom_desc"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/surface_card"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="3dp"
+        app:layout_constraintBottom_toTopOf="@id/inputDivider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:strokeColor="@color/divider_subtle"
+        app:strokeWidth="1dp">
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_chevron_down"
+            app:tint="@color/text_primary" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Subtle Hairline Divider -->
+    <View
+        android:id="@+id/inputDivider"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/divider_subtle"
+        app:layout_constraintBottom_toTopOf="@id/inputLayout"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- Bottom Composer Bar (rides above IME + nav bar) -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/inputLayout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@color/surface_card"
-        android:elevation="6dp"
         android:paddingHorizontal="12dp"
         android:paddingVertical="10dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/messageTextInputLayout"
-            style="@style/Kf.TextInput"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="10dp"
-            android:hint="@string/type_a_message"
             app:boxBackgroundColor="@color/surface_tinted"
             app:boxCornerRadiusBottomEnd="24dp"
             app:boxCornerRadiusBottomStart="24dp"
             app:boxCornerRadiusTopEnd="24dp"
             app:boxCornerRadiusTopStart="24dp"
+            app:boxStrokeColor="@color/divider_subtle"
             app:boxStrokeWidth="0dp"
             app:boxStrokeWidthFocused="1dp"
+            app:hintEnabled="false"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/btnSendMessage"
+            app:layout_constraintEnd_toStartOf="@id/sendButtonFrame"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
@@ -66,37 +383,55 @@
                 android:id="@+id/etUserMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textMultiLine"
+                android:hint="@string/type_a_message"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLength="600"
                 android:maxLines="5"
-                android:minHeight="48dp"
+                android:minHeight="46dp"
                 android:paddingHorizontal="16dp"
-                android:paddingVertical="12dp"
-                android:scrollbars="vertical" />
+                android:paddingVertical="11dp"
+                android:scrollbars="vertical"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
+                android:textSize="15sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSendMessage"
-            style="?attr/materialIconButtonFilledStyle"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:backgroundTint="@color/brand_primary"
-            app:icon="@drawable/ic_send"
-            app:iconTint="@color/white"
+        <FrameLayout
+            android:id="@+id/sendButtonFrame"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             app:layout_constraintBottom_toBottomOf="@id/messageTextInputLayout"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent">
 
-        <ProgressBar
-            android:id="@+id/progressBar"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:elevation="10dp"
-            android:indeterminateTint="@color/white"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="@id/btnSendMessage"
-            app:layout_constraintEnd_toEndOf="@id/btnSendMessage"
-            app:layout_constraintStart_toStartOf="@id/btnSendMessage"
-            app:layout_constraintTop_toTopOf="@id/btnSendMessage"
-            tools:visibility="visible" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSendMessage"
+                style="?attr/materialIconButtonFilledStyle"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:backgroundTint="@color/brand_primary"
+                android:contentDescription="@string/enquiry_send_desc"
+                android:insetLeft="0dp"
+                android:insetTop="0dp"
+                android:insetRight="0dp"
+                android:insetBottom="0dp"
+                app:icon="@drawable/ic_send"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="20dp"
+                app:iconTint="@color/white" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/sendProgress"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:elevation="6dp"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorColor="@color/white"
+                app:indicatorSize="20dp"
+                app:trackThickness="2.5dp" />
+        </FrameLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

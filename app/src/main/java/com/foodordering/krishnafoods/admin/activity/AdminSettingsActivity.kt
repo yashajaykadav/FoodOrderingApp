@@ -6,20 +6,23 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.foodordering.krishnafoods.R
 import com.foodordering.krishnafoods.admin.adapter.UserAction
 import com.foodordering.krishnafoods.admin.adapter.UserManagementAdapter
 import com.foodordering.krishnafoods.admin.model.User
 import com.foodordering.krishnafoods.admin.viewmodel.AdminSettingsViewModel
+import com.foodordering.krishnafoods.core.util.ThemePreference
 import com.foodordering.krishnafoods.core.util.applyEdgeToEdge
 import com.foodordering.krishnafoods.databinding.ActivityAdminSettingsBinding
 import com.foodordering.krishnafoods.user.activity.LoginActivity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -32,7 +35,7 @@ class AdminSettingsActivity : AppCompatActivity() {
 
     // Adapter with click callbacks
     private val adapter by lazy {
-        UserManagementAdapter { user, action ->
+        UserManagementAdapter(auth.currentUser?.uid) { user, action ->
             when (action) {
                 UserAction.DELETE -> confirmDelete(user)
                 UserAction.MAKE_ADMIN -> updateRole(user, "admin")
@@ -58,6 +61,12 @@ class AdminSettingsActivity : AppCompatActivity() {
             rvUserManagement.adapter = adapter
 
             toolbar.setNavigationOnClickListener { finish() }
+
+            switchDarkMode.isChecked = ThemePreference.isDarkMode(this@AdminSettingsActivity)
+            switchDarkMode.setOnCheckedChangeListener { _, isChecked ->
+                ThemePreference.setDarkMode(this@AdminSettingsActivity, isChecked)
+            }
+
             btnLogout.setOnClickListener { logout() }
 
             etSearch.addTextChangedListener { text ->
@@ -72,6 +81,7 @@ class AdminSettingsActivity : AppCompatActivity() {
                 launch {
                     viewModel.users.collectLatest { userList ->
                         adapter.submitList(userList)
+                        binding.emptyStateUsers.isVisible = userList.isEmpty()
                     }
                 }
                 launch {
@@ -85,7 +95,7 @@ class AdminSettingsActivity : AppCompatActivity() {
 
     private fun updateRole(user: User, role: String) {
         if (user.id == auth.currentUser?.uid) {
-            showToast("Cannot change your own role")
+            showToast(getString(R.string.cannot_change_own_role))
             return
         }
         viewModel.updateUserRole(user.id, role)
@@ -93,17 +103,17 @@ class AdminSettingsActivity : AppCompatActivity() {
 
     private fun confirmDelete(user: User) {
         if (user.id == auth.currentUser?.uid) {
-            showToast("Cannot delete your own account")
+            showToast(getString(R.string.cannot_delete_own_account))
             return
         }
 
-        AlertDialog.Builder(this)
-            .setTitle("Delete ${user.name}?")
-            .setMessage("This will permanently remove the user and all their orders/feedback.")
-            .setPositiveButton("Delete") { _, _ ->
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.delete_user_confirm_title, user.name))
+            .setMessage(getString(R.string.delete_user_confirm_message))
+            .setPositiveButton(R.string.delete) { _, _ ->
                 viewModel.deleteUser(user.id)
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

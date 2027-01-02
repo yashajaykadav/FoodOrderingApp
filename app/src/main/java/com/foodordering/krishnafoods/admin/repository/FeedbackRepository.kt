@@ -48,8 +48,10 @@ class FeedbackRepository {
                 userId = doc.getString("userId") ?: "",
                 // Ensure this matches your DB field ("feedback" or "message")
                 message = doc.getString("feedback") ?: doc.getString("message") ?: "",
-                rating = doc.getLong("rating")?.toInt() ?: 0,
-                timestamp = doc.getLong("timestamp") ?: 0L
+                rating = (doc.get("rating") as? Number)?.toInt()?.coerceIn(0, 5) ?: 0,
+                timestamp = (doc.get("timestamp") as? Number)?.toLong()
+                    ?: doc.getTimestamp("timestamp")?.toDate()?.time
+                    ?: 0L
             )
         }
 

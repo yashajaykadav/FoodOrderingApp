@@ -2,9 +2,11 @@
 // Email: yashkadav52@gmail.com
 package com.foodordering.krishnafoods.admin.adapter
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -18,6 +20,7 @@ import com.foodordering.krishnafoods.databinding.ItemUserManagementBinding
 enum class UserAction { DELETE, MAKE_ADMIN, MAKE_USER }
 
 class UserManagementAdapter(
+    private val currentUserId: String?,
     private val onActionClick: (User, UserAction) -> Unit
 ) : ListAdapter<User, UserManagementAdapter.UserViewHolder>(UserDiffCallback()) {
 
@@ -33,24 +36,31 @@ class UserManagementAdapter(
         holder.bind(getItem(position), onActionClick)
     }
 
-    class UserViewHolder(private val binding: ItemUserManagementBinding) :
+    inner class UserViewHolder(private val binding: ItemUserManagementBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(user: User, onAction: (User, UserAction) -> Unit) {
             binding.apply {
+                val context = root.context
                 tvUserName.text = user.name
                 tvUserEmail.text = user.email
 
                 // Optimization: Use the modular extension for images
                 ivProfilePhoto.loadUrl(user.photoUrl)
 
-                // Logic: Handle Role Display
+                // Role badge with tonal colors
                 val isAdmin = user.role.equals("admin", ignoreCase = true)
-
-                tvUserRole.text = if (isAdmin) "Admin" else "User"
-                tvUserRole.setTextColor(
-                    ContextCompat.getColor(root.context, if (isAdmin) R.color.colorAccent else R.color.gray)
+                tvUserRole.text = context.getString(if (isAdmin) R.string.role_admin else R.string.role_user)
+                val badgeBg = if (isAdmin) R.color.brand_primary_soft else R.color.surface_tinted
+                val badgeText = if (isAdmin) R.color.brand_primary else R.color.text_secondary
+                tvUserRole.setTextColor(ContextCompat.getColor(context, badgeText))
+                ViewCompat.setBackgroundTintList(
+                    tvUserRole,
+                    ColorStateList.valueOf(ContextCompat.getColor(context, badgeBg))
                 )
+
+                // Hide actions on the current admin's own card
+                layoutButtons.isVisible = user.id != currentUserId
 
                 // Logic: Toggle Button Visibility using KTX
                 btnMakeAdmin.isVisible = !isAdmin

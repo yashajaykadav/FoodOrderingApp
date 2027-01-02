@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.foodordering.krishnafoods.R
@@ -45,6 +46,7 @@ class OrderConfirmationActivity : AppCompatActivity() {
     private var customerContact = ""
     private var customerShopName = ""
     private var customerAddress = ""
+    private var isPlacingOrder = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +69,7 @@ class OrderConfirmationActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.appBarLayout) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.setPadding(view.paddingLeft, systemBars.top, view.paddingRight, view.paddingBottom)
+            binding.checkoutBar.updatePadding(bottom = systemBars.bottom)
             insets
         }
     }
@@ -75,6 +78,7 @@ class OrderConfirmationActivity : AppCompatActivity() {
         binding.toolbar.setNavigationOnClickListener { finish() }
 
         binding.btnConfirmOrder.setOnClickListener {
+            if (isPlacingOrder) return@setOnClickListener
             if (cartItemsWithDetails.isEmpty()) {
                 Toast.makeText(this, R.string.cart_empty, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -135,7 +139,14 @@ class OrderConfirmationActivity : AppCompatActivity() {
             // Merge details with local quantities
             val foodsMap = foods.associateBy { it.id }
             val finalList = localCart.mapNotNull { cartItem ->
-                foodsMap[cartItem.id]?.copy(quantity = cartItem.quantity)
+                foodsMap[cartItem.id]?.copy(quantity = cartItem.quantity.coerceAtLeast(1))
+            }
+
+            val missingCount = localCart.count { cartItem -> !foodsMap.containsKey(cartItem.id) }
+            if (missingCount > 0) {
+                loadingDialog.dismiss()
+                handleUnavailableItems(missingCount)
+                return@launch
             }
 
             if (finalList.isEmpty()) {
@@ -179,7 +190,9 @@ class OrderConfirmationActivity : AppCompatActivity() {
             binding.savingsRow.visibility = View.GONE
         }
 
-        binding.totalAmountValue.text = getString(R.string.currency_format, kotlin.math.round(totals.finalAmount).toInt())
+        val finalAmount = kotlin.math.round(totals.finalAmount).toInt()
+        binding.totalAmountValue.text = getString(R.string.currency_format, finalAmount)
+        binding.checkoutTotalValue.text = getString(R.string.currency_format, finalAmount)
     }
 
     private fun calculateTotals(items: List<FoodItem>): OrderTotals {
@@ -187,9 +200,9 @@ class OrderConfirmationActivity : AppCompatActivity() {
         var finalAmt = 0.0
 
         items.forEach { item ->
-            val op = item.originalPrice.toString().toDoubleOrNull() ?: 0.0
-            val fp = if (item.offerPrice > 0 && item.offerPrice < op) item.offerPrice.toDouble() else op
-            val qty = item.quantity.toDouble()
+            val op = item.originalPrice.coerceAtLeast(0).toDouble()
+            val fp = item.effectivePrice.coerceAtLeast(0).toDouble()
+            val qty = item.quantity.coerceAtLeast(1).toDouble()
 
             original += op * qty
             finalAmt += fp * qty
@@ -213,7 +226,9 @@ class OrderConfirmationActivity : AppCompatActivity() {
     private fun placeOrderConfirmed() {
 
         AnimHelper.click(this, binding.btnConfirmOrder)
+        isPlacingOrder = true
         binding.btnConfirmOrder.isEnabled = false
+        binding.btnConfirmOrder.text = getString(R.string.placing_order)
         loadingDialog.show(getString(R.string.placing_order))
 
         lifecycleScope.launch {
@@ -223,7 +238,7 @@ class OrderConfirmationActivity : AppCompatActivity() {
             if (user == null) {
                 loadingDialog.dismiss()
                 Toast.makeText(this@OrderConfirmationActivity, R.string.user_not_logged_in, Toast.LENGTH_SHORT).show()
-                binding.btnConfirmOrder.isEnabled = true
+                resetConfirmButton()
                 return@launch
             }
 
@@ -242,7 +257,7 @@ class OrderConfirmationActivity : AppCompatActivity() {
             if (orderId == null) {
                 loadingDialog.dismiss()
                 Toast.makeText(this@OrderConfirmationActivity, R.string.order_failed, Toast.LENGTH_SHORT).show()
-                binding.btnConfirmOrder.isEnabled = true
+                resetConfirmButton()
                 return@launch
             }
 
@@ -255,6 +270,29 @@ class OrderConfirmationActivity : AppCompatActivity() {
                 putExtra("totalAmount", totals.finalAmount)
             })
             finish()
+        }
+    }
+
+    private fun resetConfirmButton() {
+        isPlacingOrder = false
+        binding.btnConfirmOrder.isEnabled = true
+        binding.btnConfirmOrder.text = getString(R.string.confirm_order)
+    }
+
+    private fun handleUnavailableItems(missingCount: Int) {
+        val message = resources.getQuantityString(
+            R.plurals.unavailable_cart_items,
+            missingCount,
+            missingCount
+        )
+        Snackbar.make(binding.recyclerViewOrder, message, Snackbar.LENGTH_LONG).show()
+        binding.btnConfirmOrder.isEnabled = false
+        binding.btnConfirmOrder.text = getString(R.string.retry)
+        binding.btnConfirmOrder.setOnClickListener {
+            binding.btnConfirmOrder.isEnabled = true
+            binding.btnConfirmOrder.text = getString(R.string.confirm_order)
+            setupClicks()
+            fetchCustomerDataAndCart()
         }
     }
 

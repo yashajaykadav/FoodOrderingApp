@@ -52,7 +52,11 @@ class AdminDashboardFragment : Fragment(R.layout.fragment_admin_dashboard) {
     private fun setupInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootLayout) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.adminToolbar.updatePadding(top = systemBars.top)
+            binding.adminToolbar.updatePadding(
+                left = systemBars.left,
+                top = systemBars.top,
+                right = systemBars.right
+            )
             view.updatePadding(bottom = systemBars.bottom)
             insets
         }
@@ -71,11 +75,12 @@ class AdminDashboardFragment : Fragment(R.layout.fragment_admin_dashboard) {
     }
 
     private fun setupStatShortcuts() {
-        binding.statPending.setOnClickListener {
+        val openPendingOrders = {
             startActivity(Intent(requireContext(), OrdersActivity::class.java).apply {
                 putExtra(OrdersActivity.EXTRA_INITIAL_FILTER, "Pending")
             })
         }
+        binding.pendingOrdersCard.setOnClickListener { openPendingOrders() }
 
         binding.statAccepted.setOnClickListener {
             startActivity(Intent(requireContext(), OrdersActivity::class.java).apply {
@@ -93,34 +98,32 @@ class AdminDashboardFragment : Fragment(R.layout.fragment_admin_dashboard) {
     }
 
     private fun setupRecycler() {
-        val options = listOf(
+        val orderOptions = listOf(
             AdminOption("View Orders", R.drawable.ic_orders, R.id.nav_orders),
-            AdminOption("Manage Items", R.drawable.ic_food, R.id.nav_manage_items),
             AdminOption("Delivered Orders", R.drawable.ic_delivered_order, R.id.nav_delivered_orders),
             AdminOption("User Enquiries", R.drawable.ic_chat, R.id.nav_user_enquiries),
-            AdminOption("Feedback", R.drawable.ic_feedback, R.id.nav_feedback),
+            AdminOption("Feedback", R.drawable.ic_feedback, R.id.nav_feedback)
+        )
+        val storeOptions = listOf(
+            AdminOption("Manage Items", R.drawable.ic_food, R.id.nav_manage_items),
             AdminOption("Manage Ads", R.drawable.ic_advertise, R.id.nav_manage_ads),
             AdminOption("Settings", R.drawable.ic_admin_manage, R.id.nav_settings)
         )
 
-        val spanCount = 3
-        val gridLayoutManager = GridLayoutManager(requireContext(), spanCount).apply {
-            spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int): Int {
-                    // Span the trailing orphan tile full-width so all rows stay balanced
-                    return if (position == options.lastIndex && options.size % spanCount == 1) {
-                        spanCount
-                    } else {
-                        1
-                    }
-                }
+        listOf(
+            binding.recyclerViewOrderActions to orderOptions,
+            binding.recyclerViewStoreActions to storeOptions
+        ).forEach { (recyclerView, options) ->
+            recyclerView.apply {
+                itemAnimator = null
+                layoutAnimation = android.view.animation.AnimationUtils.loadLayoutAnimation(
+                    requireContext(), R.anim.layout_fall_down
+                )
+                layoutManager = GridLayoutManager(requireContext(), 2)
+                adapter = AdminOptionAdapter(options)
+                setHasFixedSize(true)
+                scheduleLayoutAnimation()
             }
-        }
-
-        binding.recyclerViewAdminOptions.apply {
-            layoutManager = gridLayoutManager
-            adapter = AdminOptionAdapter(options)
-            setHasFixedSize(true)
         }
     }
 

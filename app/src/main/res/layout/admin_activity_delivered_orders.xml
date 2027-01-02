@@ -13,9 +13,9 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@drawable/toolbar_gradient"
-        android:elevation="4dp"
         app:title="Delivered Orders"
         app:titleTextColor="@color/white"
+        app:titleTextAppearance="@style/Kf.Toolbar.Title"
         app:navigationIcon="@drawable/ic_arrow_back"
         app:layout_constraintTop_toTopOf="parent" />
 

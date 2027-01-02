@@ -1,26 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
-    <item
-        android:id="@+id/nav_profile"
-        android:title="@string/profile"
-        android:icon="@drawable/user" />
-<!--    <item-->
-<!--        android:id="@+id/nav_language"-->
-<!--        android:title="Change Language"-->
-<!--        android:icon="@drawable/ic_language" />-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <item
-        android:id="@+id/nav_settings"
-        android:title="@string/About"
-        android:icon="@drawable/setting" />
-    <item
-        android:id="@+id/nav_logout"
-        android:title="@string/logout"
-        android:icon="@drawable/logout" />
-    <item
-        android:id="@+id/nav_admin_dashboard"
-        android:title="@string/admin_dashboard"
-        android:icon="@drawable/admin"
-        app:showAsAction="never" />
+    <group
+        android:id="@+id/group_account"
+        android:checkableBehavior="none">
+        <item
+            android:id="@+id/nav_profile"
+            android:icon="@drawable/ic_person_24"
+            android:title="@string/profile" />
+        <item
+            android:id="@+id/nav_drawer_orders"
+            android:icon="@drawable/ic_orders_24"
+            android:title="@string/order_history" />
+        <item
+            android:id="@+id/nav_drawer_enquiry"
+            android:icon="@drawable/ic_chat_24"
+            android:title="@string/help_and_enquiries" />
+    </group>
+
+    <group
+        android:id="@+id/group_admin"
+        android:checkableBehavior="none">
+        <item
+            android:id="@+id/nav_admin_dashboard"
+            android:icon="@drawable/ic_admin_shield_24"
+            android:title="@string/admin_dashboard"
+            android:visible="false" />
+    </group>
+
+    <group
+        android:id="@+id/group_app"
+        android:checkableBehavior="none">
+        <item
+            android:id="@+id/nav_settings"
+            android:icon="@drawable/ic_info_24"
+            android:title="@string/about_krishna_foods" />
+        <item
+            android:id="@+id/nav_logout"
+            android:icon="@drawable/ic_logout_24"
+            android:title="@string/logout" />
+    </group>
 </menu>
